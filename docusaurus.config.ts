@@ -11,7 +11,7 @@ const sites = {
   blog: siteUrl(process.env.PUBLIC_BLOG_URL, 'https://blog.rmia.io'),
   docs: siteUrl(process.env.PUBLIC_DOCS_URL, 'https://docs.rmia.io'),
   legal: siteUrl(process.env.PUBLIC_LEGAL_URL, 'https://legal.rmia.io'),
-  app: siteUrl(process.env.PUBLIC_APP_URL, 'https://platform.camelx.io'),
+  app: siteUrl(process.env.PUBLIC_APP_URL, 'https://platform.rmia.io'),
 };
 
 const codeTheme = {
