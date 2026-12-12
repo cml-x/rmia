@@ -1,0 +1,16 @@
+{
+  "label": "Principles",
+  "position": 3,
+  "link": {
+    "type": "generated-index",
+    "slug": "/principles",
+    "description": "Twenty-nine principles in six families. Each has a stable identifier, a level, a rationale, its usual violation and a way to verify it.",
+    "keywords": [
+      "integration principles",
+      "integration architecture",
+      "integration governance",
+      "event-driven architecture"
+    ],
+    "image": "/img/previews/principles.png"
+  }
+}

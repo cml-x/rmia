@@ -1,0 +1,15 @@
+{
+  "label": "Field Notes",
+  "position": 9,
+  "link": {
+    "type": "generated-index",
+    "slug": "/field-notes",
+    "description": "Lessons from applying the model: what worked, what did not, and what it changed in the model.",
+    "keywords": [
+      "integration architecture",
+      "lessons learned",
+      "field notes"
+    ],
+    "image": "/img/previews/field-notes.png"
+  }
+}

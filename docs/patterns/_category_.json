@@ -1,0 +1,16 @@
+{
+  "label": "Integration Patterns",
+  "position": 4,
+  "link": {
+    "type": "generated-index",
+    "slug": "/patterns",
+    "description": "Generic patterns, each stated with its context, its forces, its solution and the principles it applies.",
+    "keywords": [
+      "integration patterns",
+      "enterprise integration patterns",
+      "event-driven architecture",
+      "Apache Camel"
+    ],
+    "image": "/img/previews/patterns.png"
+  }
+}

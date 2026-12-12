@@ -1,0 +1,9 @@
+# RMIA is published under CC BY 4.0: search engines and AI agents are welcome.
+User-agent: *
+Allow: /
+Disallow: /search/
+
+Sitemap: https://rmia.camelx.io/sitemap.xml
+
+# Index for AI agents: https://rmia.camelx.io/llms.txt
+# The whole model in Markdown: https://rmia.camelx.io/llms-full.txt

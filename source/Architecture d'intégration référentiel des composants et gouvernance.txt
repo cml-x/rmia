@@ -1,0 +1,1126 @@
+Architecture d'intégration : référentiel des composants et gouvernance
+
+Dec 9, 2026 · @Yes
+
+Partie 1 — Le modèle
+
+Cette partie définit le modèle sans référence à une technologie. Elle est normative : elle fixe le vocabulaire, les principes et les critères de conformité auxquels toute mise en œuvre doit se mesurer, et elle expose ses propres limites pour qu'elles soient discutées.
+
+1. Objet, portée et hypothèses
+
+Le modèle définit comment des systèmes hétérogènes échangent des données et déclenchent des traitements, de façon lisible, évolutive et gouvernable. Il fixe des rôles, des sens de circulation et des responsabilités ; il ne prescrit aucun produit.
+
+Problème traité. Sans règle, chaque nouveau besoin crée une liaison directe entre deux systèmes. Le nombre de liaisons croît plus vite que le nombre de systèmes, les formats propriétaires se diffusent, les systèmes cœur sont sollicités de toutes parts, et plus personne ne peut dire qui dépend de quoi.
+
+Portée.
+
+- Intégration entre applications de l'entreprise (A2A) et avec des partenaires externes (B2B).
+- Tous les modes de déclenchement : requête, fichier, planification, événement, changement de données.
+- Hors portée : l'alimentation massive d'entrepôts analytiques (qui relève d'un paradigme de pipeline de données), l'intégration interne à une même application, les interfaces utilisateur.
+
+Hypothèses. Le modèle est conçu pour un contexte où les conditions suivantes sont réunies ; si l'une manque, son coût peut dépasser son bénéfice (voir section 10).
+
+1. Plusieurs systèmes hétérogènes, dont certains sont des systèmes cœur à protéger.
+2. Plusieurs équipes qui développent des flux indépendamment.
+3. Une durée de vie longue : les systèmes et les partenaires changeront pendant la vie des flux.
+4. Un besoin de traçabilité : savoir qui dépend de quoi, et qui a accès à quoi.
+
+Ce que le modèle n'est pas. Ni un produit, ni une topologie réseau, ni une méthode de projet. Toute mise en œuvre (la partie 2 en est une) doit pouvoir démontrer comment elle satisfait chaque principe.
+
+Conventions normatives.
+
+| Terme | Sens |
+| doit | Obligatoire. Une exception exige une dérogation écrite, datée et approuvée par l'autorité de conception. |
+| devrait | Comportement par défaut. S'en écarter exige une justification documentée au catalogue. |
+| peut | Option laissée à l'appréciation de l'équipe. |
+
+Chaque principe porte un identifiant stable (A1, C2…) pour être cité, critiqué et faire évoluer le modèle sans ambiguïté.
+
+2. Vocabulaire
+
+Les termes ci-dessous ont un sens précis dans tout le document. Un terme employé dans un autre sens est une erreur à signaler.
+
+Acteurs et périmètres
+
+| Terme | Définition |
+| Système | Application qui détient des données et des règles de gestion propres (ERP, WMS, CRM). Un partenaire externe est traité comme un système. |
+| Système maître | Système qui fait foi pour une donnée donnée. Chaque donnée a exactement un système maître. |
+| Domaine | Périmètre métier cohérent (ventes, logistique, finance), doté de son vocabulaire, de ses processus et d'un propriétaire. |
+| Propriétaire | Équipe nommée qui décide de l'évolution d'un élément (composant, contrat, déclencheur, accès) et en répond. |
+
+Composants
+
+| Terme | Définition |
+| Entrée | Composant qui reçoit ce qu'un émetteur externe envoie et le traduit dans le langage publié d'un domaine. Elle ne prend aucune décision métier. |
+| Flux métier | Composant qui porte la logique d'un processus métier d'un domaine. Il ne manipule que des langages publiés, jamais un format externe. |
+| Connecteur | Composant qui donne accès à un ensemble cohérent d'objets d'un système : il traduit entre le langage publié et le format du système, et publie les changements du système. Il ne prend aucune décision métier. |
+| Adaptateur | Terme générique désignant les entrées et les connecteurs : les deux rôles qui traduisent des formats. |
+| Bus d'événements | Transport asynchrone et durable qui découple ceux qui publient de ceux qui s'abonnent. |
+| Chaîne d'intégration | Enchaînement de bout en bout, du déclencheur initial à l'effet final, qui peut traverser plusieurs composants. À ne pas confondre avec un flux métier, qui est un composant. |
+
+Contrats et données
+
+| Terme | Définition |
+| Langage publié | Représentation contractuelle des objets d'un domaine (Commande, Article), utilisée entre composants. Le « modèle commun » est l'ensemble des langages publiés des domaines. |
+| Contrat | Description versionnée de ce qu'un composant offre : opérations, événements, schémas, niveau de service. C'est le seul engagement opposable entre composants. |
+| Copie locale | Projection d'une donnée maître, entretenue par un composant à partir des événements. Elle est dérivée : jamais modifiée localement, jamais republiée comme vérité. |
+
+Déclenchement et messages
+
+| Terme | Définition |
+| Déclencheur | Cause du démarrage d'un traitement. Cinq types : requête, fichier, temps, événement, changement de données. |
+| Commande | Message exprimant une intention (« fais ceci »), adressé à un destinataire unique. |
+| Événement | Message exprimant un fait accompli (« ceci s'est produit »), destiné à des abonnés que l'émetteur ne connaît pas. |
+| Document | Lot de données (fichier, extraction) transporté par référence : le message ne porte que son emplacement et son empreinte. |
+| Attente | État persisté d'un traitement suspendu jusqu'à un fait ou une date (accusé de réception, date d'effet). |
+
+3. Vue d'ensemble
+
+Le modèle compte trois couches : les entrées et les connecteurs adaptent les formats externes, le flux métier n'en voit aucun. Un bus d'événements relie les composants de façon asynchrone.
+
+[embedded content: modèle en couches · 2 couches d'adaptation, 1 couche métier, 1 bus]
+
+Les appels synchrones suivent un seul sens : entrée → flux métier → connecteur → système (C1). Les événements circulent dans tous les sens par le bus. Seuls les connecteurs atteignent les systèmes ; les flux lisent les données de référence sur le bus plutôt que dans les systèmes maîtres (C2).
+
+4. Anatomie d'une chaîne d'intégration
+
+Toute chaîne d'intégration, quel que soit son déclenchement, suit la même séquence : déclencheur → acquisition → traduction → décision → effet, sous observation permanente. La traduction a lieu dans les adaptateurs, la décision dans le flux métier, et chaque déclencheur appartient à un rôle déterminé.
+
+[embedded content: modèle abstrait · 4 déclencheurs externes, 3 rôles, 1 bus]
+
+Le schéma montre les quatre déclencheurs venus de l'extérieur des composants ; le cinquième, l'événement, naît sur le bus et démarre les composants abonnés.
+
+| Rôle | Reçoit | Possède comme déclencheur | Produit |
+| Entrée | Requêtes et fichiers d'un émetteur externe | Requête, fichier (y compris récupération périodique chez le partenaire) | Commandes, documents, événements, dans un langage publié |
+| Flux métier | Commandes, documents, événements | Temps (planification métier), événement (abonnement) | Appels aux connecteurs, événements, attentes |
+| Connecteur | Appels synchrones des flux, commandes qui lui sont adressées | Changement de données dans son système | Réponses, événements, envois vers son système |
+
+Un partenaire qui envoie et qui reçoit a donc deux composants : une entrée pour ce qu'il envoie, un connecteur pour ce qu'on lui envoie. Ce sont deux contrats distincts, même s'ils appartiennent à la même équipe.
+
+5. Principes
+
+Les principes sont regroupés en six familles. Chacun précise son niveau d'exigence, sa justification, la violation la plus fréquente et la façon de vérifier qu'il est respecté. Un principe sans moyen de vérification n'est qu'une intention.
+
+A. Séparation des responsabilités
+
+A1 — Séparer la traduction de la décision · doit
+
+Les adaptateurs traduisent sans décider ; le flux métier décide sans traduire de format externe.
+
+- Justification : un changement de format ne doit pas toucher une règle métier, et inversement. C'est ce qui rend un partenaire ou un système remplaçable.
+- Violation typique : un connecteur qui choisit le prix applicable ; un flux qui lit un champ au format de l'ERP.
+- Vérification : aucun format externe n'est connu d'un flux. Pour toute règle située dans un adaptateur, on pose la question : une personne du métier pourrait-elle vouloir la changer ? Si oui, elle appartient au flux.
+
+A2 — Un seul point de traduction par format · doit
+
+Chaque format externe, qu'il soit émis par un émetteur ou attendu par un système, est traduit en un seul composant.
+
+- Justification : deux traductions d'un même format finissent toujours par diverger.
+- Violation typique : deux entrées qui lisent chacune le fichier du même partenaire pour des besoins différents.
+- Vérification : au catalogue, chaque format a exactement un composant traducteur.
+
+A3 — Un seul point d'accès par objet d'un système · doit
+
+Chaque objet d'un système (la commande dans l'ERP, le stock dans le WMS) n'est accessible, en lecture comme en écriture, que par un seul connecteur.
+
+- Justification : protège le système, concentre quotas, reprises et sécurité en un endroit, et permet de remplacer le système en ne réécrivant que ses connecteurs.
+- Violation typique : un accès direct à la base de l'ERP ; deux connecteurs qui exposent chacun la commande.
+- Vérification : contrôle d'accès côté système (réseau, comptes techniques) ; au catalogue, chaque objet est rattaché à un seul connecteur.
+
+A4 — Propriété explicite · doit
+
+Chaque composant, contrat, déclencheur et accès a un propriétaire nommé qui décide ; les consommateurs sont consultés, ils ne décident pas.
+
+- Justification : un élément sans propriétaire ne peut ni évoluer ni être retiré ; il s'accumule.
+- Violation typique : un connecteur « partagé » que chaque équipe modifie selon ses besoins.
+- Vérification : aucune case propriétaire vide au catalogue ; tout changement est approuvé par le propriétaire.
+
+B. Contrats et données
+
+B1 — Dépendre de contrats, pas de composants · doit
+
+Un composant ne dépend que des contrats publiés des autres, jamais de leur implémentation, de leurs données internes ni de leur technologie.
+
+- Justification : chaque composant peut évoluer, être réécrit ou déplacé sans coordination avec ses consommateurs.
+- Violation typique : un flux qui lit le stockage interne d'un connecteur ; un consommateur qui s'appuie sur un champ non documenté.
+- Vérification : tests de contrat écrits à partir des besoins des consommateurs ; aucun accès au stockage d'un autre composant.
+
+B2 — Un langage publié par domaine · devrait
+
+Le modèle commun est l'ensemble des langages publiés des domaines, pas un modèle unique pour toute l'entreprise. Un objet partagé (le client) peut avoir une représentation par domaine ; son système maître en publie la version de référence.
+
+- Justification : un modèle d'entreprise unique devient un goulet d'étranglement et un compromis que chaque domaine subit. C'est la critique la plus constante adressée aux modèles canoniques d'entreprise. Un langage par domaine reste cohérent et possédé.
+- Violation typique : un schéma « Client » de deux cents champs facultatifs pour satisfaire tout le monde.
+- Vérification : chaque schéma a un domaine propriétaire. Quand un flux consomme le langage d'un autre domaine, il le traduit explicitement vers le sien. Cette traduction entre langages publiés est permise dans le flux : A1 ne vise que les formats externes.
+
+B3 — Évolution compatible des contrats · doit
+
+Un contrat publié évolue de façon compatible. Une rupture crée une nouvelle version, qui coexiste avec l'ancienne jusqu'à l'extinction mesurée de son usage.
+
+- Justification : les consommateurs livrent à leur propre rythme ; une rupture imposée les synchronise de force.
+- Violation typique : supprimer ou renommer un champ sans préavis.
+- Vérification : contrôle automatique de compatibilité à chaque publication ; usage mesuré par version.
+
+B4 — Une seule source de vérité par donnée · doit
+
+Chaque donnée a un système maître. Les copies locales sont dérivées : jamais modifiées localement, jamais republiées comme vérité.
+
+- Justification : deux sources de vérité produisent tôt ou tard deux vérités.
+- Violation typique : un flux qui corrige un prix dans sa copie locale et le diffuse.
+- Vérification : un seul producteur d'événements par objet ; aucune écriture dans une copie locale hors alimentation par événements.
+
+C. Circulation
+
+C1 — Un seul sens pour le synchrone · doit
+
+Les appels synchrones ne suivent qu'un sens : entrée → flux métier → connecteur → système. Sont interdits en synchrone : connecteur → flux, flux → flux, entrée → connecteur, connecteur → connecteur.
+
+- Justification : le graphe des dépendances synchrones reste sans cycle et de profondeur bornée. Une panne ou une lenteur ne peut pas se propager en boucle, et le délai total d'une chaîne reste calculable.
+- Violation typique : un connecteur qui appelle un flux pour « enrichir » une réponse ; un flux qui appelle un autre flux pour réutiliser sa logique.
+- Vérification : les autorisations d'appel déclarées ne permettent que ces arcs ; le graphe des appels observés n'en montre pas d'autre.
+
+C2 — L'asynchrone par défaut · devrait
+
+Les données de référence et les échanges entre domaines circulent par événements. Un appel synchrone se justifie uniquement quand l'appelant ne peut pas poursuivre sans la réponse.
+
+- Justification : la disponibilité d'un domaine ne dépend plus de celle des autres, et les systèmes maîtres ne sont plus sollicités à chaque lecture.
+- Violation typique : relire le référentiel article dans l'ERP à chaque commande.
+- Vérification : chaque dépendance synchrone porte sa justification au catalogue ; une lecture synchrone répétée d'une donnée de référence est signalée.
+
+C3 — Publier des faits complets · devrait
+
+Un événement porte l'état utile de l'objet (transfert d'état), et non une simple notification qui oblige chaque abonné à interroger la source.
+
+- Justification : une notification seule transforme chaque événement en autant d'appels synchrones qu'il y a d'abonnés, ce qui annule le bénéfice de C2.
+- Violation typique : « article 4711 modifié », suivi de dix lectures de l'article dans l'ERP.
+- Vérification : revue des schémas d'événements à leur publication.
+
+C4 — Les gros volumes voyagent par référence · doit
+
+Un lot volumineux est stocké à part ; le message ne porte que sa référence et son empreinte.
+
+- Justification : un bus n'est pas un système de fichiers ; la référence permet le rejeu, l'audit et le contrôle d'intégrité.
+- Violation typique : un fichier de cinquante mégaoctets publié tel quel sur le bus.
+- Vérification : taille maximale de message imposée par la plateforme ; tout document a une empreinte.
+
+C5 — Pas de boucle d'événements · doit
+
+Le traitement d'un événement ne doit pas, directement ou par rebond, redéclencher le même traitement sur le même objet sans changement réel.
+
+- Justification : l'asynchrone élimine les cycles synchrones mais permet des boucles d'événements, invisibles jusqu'à la saturation.
+- Violation typique : A publie un changement, B le répercute dans le système de A, le connecteur de A détecte ce changement et le republie.
+- Vérification : un connecteur ne republie pas un changement dont il est lui-même l'auteur ; chaque événement porte l'identifiant de la chaîne qui l'a causé.
+
+D. Déclenchement
+
+D1 — Le déclencheur appartient à celui qui porte la décision · doit
+
+Un stimulus externe appartient à l'entrée, y compris la récupération périodique d'un fichier chez un partenaire, qui n'est qu'une fréquence technique d'acquisition. Un calendrier métier appartient au flux métier. Un changement dans un système appartient à son connecteur.
+
+- Justification : celui qui peut légitimement modifier un déclencheur doit en être propriétaire ; sinon, changer une date de clôture impose de modifier un connecteur.
+- Violation typique : la planification de la clôture mensuelle codée dans le connecteur ERP ; un flux métier qui scrute lui-même le dépôt d'un partenaire.
+- Vérification : au catalogue, chaque déclencheur est rattaché au rôle prévu par D1.
+
+D2 — Tout déclencheur est déclaré · doit
+
+Chaque déclencheur est déclaré hors du code : type, propriétaire, fréquence ou fenêtre attendue, fuseau horaire, volumétrie.
+
+- Justification : une planification enfouie dans le code est invisible, impossible à auditer et à coordonner avec la capacité des systèmes.
+- Violation typique : une expression cron écrite en dur dans une route.
+- Vérification : aucun déploiement sans déclaration correspondante au catalogue.
+
+D3 — L'absence est un événement · doit
+
+Chaque déclencheur attendu a une échéance ; son absence à l'échéance déclenche une alerte au propriétaire métier.
+
+- Justification : une chaîne qui ne démarre pas ne produit aucune erreur ; seule l'absence attendue la révèle.
+- Violation typique : découvrir trois jours plus tard qu'un partenaire n'envoie plus ses fichiers.
+- Vérification : chaque déclencheur déclaré a une alerte d'absence active.
+
+D4 — Une exécution par déclenchement · doit
+
+Quel que soit le nombre d'instances d'un composant, un déclenchement produit un seul traitement.
+
+- Justification : la mise à l'échelle ne doit pas changer le résultat fonctionnel.
+- Violation typique : une clôture exécutée trois fois parce que trois instances tournent.
+- Vérification : test systématique des déclencheurs planifiés et fichiers avec plusieurs instances.
+
+E. Fiabilité
+
+E1 — Tout traitement est rejouable · doit
+
+Tout traitement peut être rejoué sans produire d'effet en double. Chaque message porte une clé d'idempotence métier (numéro de commande, client et période).
+
+- Justification : dans un système distribué, un message peut toujours être livré plusieurs fois, et toute reprise après incident rejoue une partie du travail.
+- Violation typique : une facture créée deux fois après la relance d'une clôture.
+- Vérification : test de rejeu intégral pour chaque flux avant mise en production.
+
+E2 — L'échec partiel est toléré et visible · doit
+
+Un lot n'échoue pas en bloc à cause d'un élément. Chaque rejet a un motif et un destinataire, et chaque lot produit un compte rendu : reçus, traités, rejetés.
+
+- Justification : bloquer dix mille lignes pour une ligne erronée transforme une anomalie locale en incident global.
+- Violation typique : un fichier partenaire rejeté en entier sans indication de la ligne fautive.
+- Vérification : tout traitement de lot publie son compte rendu.
+
+E3 — Aucune perte silencieuse · doit
+
+Tout message en échec aboutit dans un état observable et rejouable, et déclenche une alerte au propriétaire du composant.
+
+- Justification : une erreur seulement journalisée est une donnée perdue que personne ne cherchera.
+- Violation typique : une exception capturée, écrite dans un journal, puis ignorée.
+- Vérification : chaque composant a sa file d'erreurs supervisée ; un test d'échec vérifie que le message y arrive.
+
+E4 — L'erreur est traitée par le rôle qui la comprend · doit
+
+L'entrée rejette vers l'émetteur ce qui est invalide. Le flux métier compense les étapes déjà faites d'un processus qui échoue. Le connecteur fait les reprises techniques, puis remonte l'erreur. Les reprises techniques sont faites à un seul niveau.
+
+- Justification : seul le flux sait annuler une réservation de stock ; seul le connecteur sait qu'une erreur de l'ERP est passagère. Des reprises à plusieurs niveaux se multiplient entre elles et surchargent le système.
+- Violation typique : un connecteur qui annule lui-même une commande parce que la facturation a échoué.
+- Vérification : la politique d'erreur de chaque composant est décrite dans son contrat.
+
+E5 — Une attente a un propriétaire et une échéance · doit
+
+Toute attente est persistée par le flux métier qui la porte, avec un délai maximal et une action prévue à son dépassement.
+
+- Justification : une attente sans échéance devient un processus fantôme qui ne se termine jamais.
+- Violation typique : une réponse partenaire attendue indéfiniment, sans que personne ne le sache.
+- Vérification : inventaire des attentes en cours, avec leur ancienneté.
+
+E6 — La cohérence se vérifie, elle ne se suppose pas · devrait
+
+Partout où l'asynchrone produit une cohérence à terme entre systèmes, une réconciliation périodique mesure les écarts entre le système maître et ses copies.
+
+- Justification : un événement perdu, mal traité ou appliqué dans le désordre crée un écart qu'aucune erreur ne signale.
+- Violation typique : un écart de prix entre le site et les caisses découvert par un client.
+- Vérification : chaque copie locale critique a sa réconciliation et un seuil d'alerte.
+
+F. Gouvernance
+
+F1 — Déclaré ou inexistant · doit
+
+Un composant, un contrat, un déclencheur ou un accès n'existe que s'il est déclaré dans un catalogue versionné. Ce qui n'est pas déclaré n'est ni déployable ni autorisé.
+
+- Justification : la lisibilité de l'écosystème n'existe que si la déclaration précède l'existence.
+- Violation typique : un accès ouvert « temporairement » à la main.
+- Vérification : comparaison automatique entre le catalogue et ce qui est déployé.
+
+F2 — Des règles exécutables plutôt que des comités · devrait
+
+Toute règle de ce modèle qui peut être vérifiée automatiquement l'est. L'autorité de conception ne traite que les décisions non automatisables : nouveau système, évolution d'un langage publié, dérogation.
+
+- Justification : une gouvernance manuelle ralentit les équipes, qui finissent par la contourner.
+- Violation typique : une revue d'architecture obligatoire pour ajouter un champ optionnel.
+- Vérification : pour chaque principe, la liste indique s'il est contrôlé automatiquement, par revue, ou pas encore.
+
+F3 — Traçabilité de bout en bout · doit
+
+Chaque message porte l'identifiant de la chaîne d'intégration qui l'a causé. Toute chaîne peut être reconstituée du déclencheur à l'effet.
+
+- Justification : en asynchrone, sans identifiant de chaîne, personne ne peut expliquer pourquoi un effet s'est produit.
+- Violation typique : un événement publié sans référence à la commande ou au fichier d'origine.
+- Vérification : contrôle de présence de l'identifiant dans chaque contrat.
+
+F4 — La carte déclarée est confrontée au réel · devrait
+
+Les échanges observés sont comparés en continu aux échanges déclarés. Tout échange observé non déclaré est une anomalie ; tout échange déclaré jamais observé est candidat au retrait.
+
+- Justification : la documentation diverge toujours de la réalité si rien ne les compare.
+- Vérification : rapport d'écarts périodique.
+
+F5 — Neutralité technologique · doit
+
+Le modèle ne dépend d'aucun produit. Chaque mise en œuvre fournit une table de correspondance indiquant, pour chaque principe, le mécanisme qui le réalise.
+
+- Justification : les produits changent plus vite que les principes ; un paradigme lié à un produit meurt avec lui.
+- Vérification : la table de correspondance existe et ne laisse aucun principe doit sans mécanisme.
+
+F6 — Dérogation explicite · doit
+
+Toute dérogation à un principe doit est écrite, motivée, approuvée, datée et assortie d'une échéance de revue.
+
+- Justification : une dérogation implicite devient la nouvelle règle.
+- Vérification : registre des dérogations, revu à chaque échéance.
+
+6. Règles de découpage
+
+Chaque rôle a sa propre unité de découpage, déduite de ce qu'il protège : l'entrée protège le reste de l'écosystème d'un format externe, le connecteur protège un système, le flux métier protège la cohérence d'un processus. Découper selon un autre critère que celui-là recrée les couplages que le modèle veut éviter.
+
+| Rôle | Unité de découpage | Critères secondaires | Anti-modèles | Propriétaire |
+| Entrée | Un émetteur et son format | Standard partagé par plusieurs émetteurs (un profil par émetteur, en configuration), canal interne (site, application mobile) | Découper par processus métier ; entrée fourre-tout pour tous les fichiers ; une entrée par type de message d'un même émetteur | L'équipe qui gère le canal ou la relation avec le partenaire |
+| Flux métier | Un processus métier d'un domaine | Rythme de changement, criticité, volumétrie | Un flux par paire de systèmes (« flux ERP-CRM ») ; un flux qui traverse plusieurs domaines | Le domaine métier, avec un propriétaire métier et un propriétaire technique |
+| Connecteur | Un système, ou un domaine d'un grand système | Charge, cadence de livraison, équipe, criticité | Découper par consommateur (un connecteur pour la BI, un autre pour le site) ; deux connecteurs pour un même objet | L'équipe qui connaît le système |
+
+Entrées. Deux émetteurs au format identique partagent une entrée ; un émetteur au format spécifique a la sienne. Un nouveau partenaire au format standard se traduit par un nouveau profil, pas par du nouveau code.
+
+Flux métier. Un processus qui traverse plusieurs domaines (de la commande à la livraison puis à la facture) est découpé en un flux par domaine, enchaînés par événements. À l'intérieur d'un domaine, un flux orchestre ; entre domaines, les flux se répondent par événements (chorégraphie). La chaîne d'intégration de bout en bout reste visible grâce à F3.
+
+Connecteurs. Un petit système a un connecteur. Un grand système est découpé par domaine (cnx-erp-ventes, cnx-erp-stock, cnx-erp-finance), chaque objet n'appartenant qu'à un seul d'entre eux (A3). Les connecteurs d'un même système se partagent sa capacité, répartie entre eux sous forme de quotas fixés par le propriétaire du système.
+
+Test de découpage. Un découpage est correct si un changement typique ne touche qu'un composant : un partenaire change son format, seule son entrée change ; l'ERP est mis à jour, seuls ses connecteurs changent ; une règle de gestion change, seul le flux métier concerné change.
+
+7. Cycle de vie des composants et des contrats
+
+Un composant peut changer autant que nécessaire à l'intérieur ; ce qui est gouverné, c'est son contrat. Chaque entrée, flux métier et connecteur se gère comme un produit : un propriétaire, un contrat, une liste de consommateurs, un carnet de demandes et un niveau de service.
+
+Les étapes.
+
+1. Proposer : le propriétaire déclare le composant, son contrat, ses déclencheurs et ses dépendances (F1).
+2. Valider : les règles automatisables sont vérifiées ; l'autorité de conception n'intervient que pour un nouveau système, un nouveau langage publié ou une dérogation (F2).
+3. Publier : le contrat est publié au catalogue avec son numéro de version.
+4. Faire évoluer : selon le tableau ci-dessous.
+5. Retirer : un composant ou une version sans trafic observé sur une période définie est retiré, avec ses accès et ses déclencheurs (F4).
+
+Les évolutions.
+
+| Situation | Traitement | Effet sur les consommateurs |
+| Ajout compatible : nouvelle opération, nouvel événement, champ facultatif | Version mineure | Aucun |
+| Changement incompatible : champ supprimé ou renommé, sémantique modifiée | Nouvelle version majeure, coexistence annoncée, retrait de l'ancienne quand son usage s'éteint (B3) | Migration à leur rythme, dans la période annoncée |
+| Changement interne au système (montée de version de l'ERP) ou au format d'un partenaire | Seul l'adaptateur concerné change ; le contrat ne change pas | Aucun, prouvé par les tests de contrat |
+| Nouvelle demande d'un consommateur | Demande au propriétaire, qui accepte, refuse ou oriente vers un élément existant | Selon la décision |
+| Nouvel accès à un contrat existant | Déclaration de l'accès, approuvée par le propriétaire (A4) | Aucun pour les autres consommateurs |
+
+Preuve de non-régression. Les attentes de chaque consommateur sur un contrat sont écrites sous forme de tests de contrat, exécutés à chaque changement du composant fournisseur. Un changement qui casse un de ces tests est, par définition, incompatible.
+
+8. Justification : les angles morts d'un modèle en couches naïf
+
+Le modèle en trois couches suppose qu'un flux démarre toujours par une demande venue de l'extérieur et descend vers les systèmes. Cette hypothèse ne tient pas pour les flux planifiés, événementiels ou par fichier, qui représentent souvent la majorité des flux d'un SI.
+
+| Principe initial | Angle mort | Conséquence |
+| Les entrées reçoivent les demandes extérieures | Un flux peut démarrer sans demande : une heure (planification), un événement interne, un fichier déposé, un changement dans l'ERP | Personne ne possède le déclencheur ; les crons se cachent dans le code |
+| Dépendances descendantes uniquement | Un événement publié par un connecteur est consommé par un flux : la donnée remonte | La règle semble violée alors que l'architecture est saine : elle confond sens des dépendances et sens des données |
+| Un message = une demande unitaire | Fichiers et traitements planifiés portent des lots de milliers d'enregistrements | Rien ne dit comment gérer un échec partiel, un fichier en double ou un fichier trop gros pour un message |
+| Le connecteur ne fait que répondre et publier | Pour produire des événements, il doit interroger l'ERP périodiquement ou capter ses changements | Le connecteur est aussi un déclencheur, ce que le modèle ne dit pas |
+| Les erreurs sont gérées par couche | Un flux qui ne démarre pas ne produit aucune erreur : fichier jamais arrivé, planification bloquée | L'absence d'événement passe inaperçue |
+| Un service = un traitement | Une application tourne souvent en plusieurs instances | Un traitement planifié s'exécute plusieurs fois, un fichier est lu deux fois |
+| Les sorties vont vers des systèmes | Un flux envoie aussi des fichiers ou des messages à des partenaires | Le statut de ces sorties (connecteur ou entrée inversée) n'est pas défini |
+| Le traitement est immédiat | Certains effets doivent attendre une date (prix applicable le 1er du mois) | L'état d'attente n'a pas de propriétaire |
+
+La correction consiste à séparer deux questions que le modèle confondait : ce qui déclenche un flux et ce que fait chaque composant.
+
+9. Application à trois cas complexes
+
+Les trois cas combinent plusieurs déclencheurs et mettent à l'épreuve les principes de la section 5. Les horaires et seuils sont des exemples à adapter.
+
+| Cas | Déclencheurs combinés | Principes surtout sollicités |
+| A. Clôture mensuelle de facturation | Temps, événement, document | D1, D2, D3, D4, E1, E2, C4 |
+| B. Commandes EDI d'un distributeur | Fichier, document, attente d'accusé | A2, C4, D3, D4, E1, E2, E5 |
+| C. Prix ERP à date d'effet | Changement de données, événement, temps | A1, B4, C3, D1, D3, E5, E6 |
+
+Cas A : clôture mensuelle de facturation
+
+Contexte. Le 1er de chaque mois, toutes les livraisons du mois écoulé doivent être facturées : des dizaines de milliers de lignes, créées dans l'ERP sans le saturer, puis envoyées aux clients.
+
+| Étape | Rôle | Déclencheur | Message |
+| 1. Démarrer la clôture le 1er à 2 h (Europe/Paris) | flux-facturation | Temps | — |
+| 2. Demander l'extraction des livraisons du mois | flux-facturation → cnx-erp | — | Commande erp.extraction.demandee |
+| 3. Extraire, déposer le fichier en stockage objet | cnx-erp | Événement (la commande) | Document : événement erp.extraction.prete avec référence et empreinte |
+| 4. Lire le fichier en flux, regrouper par client, calculer | flux-facturation | Événement | — |
+| 5. Créer chaque facture dans l'ERP, débit limité | flux-facturation → cnx-erp | — | Appel synchrone, clé d'idempotence client + période |
+| 6. Publier le compte rendu (créées, rejetées, montant) | flux-facturation | — | Événement facturation.cloture.terminee |
+| 7. Envoyer chaque facture émise au client | cnx-messagerie | Événement facturation.facture.emise | Envoi vers le système de messagerie |
+
+Points de conception.
+
+- L'extraction n'est pas un appel synchrone de plusieurs minutes : c'est une paire commande-événement, et le fichier voyage par référence (C4).
+- Une relance après incident reprend là où elle s'est arrêtée sans doublon, grâce à la clé d'idempotence (E1).
+- Un client en erreur n'arrête pas la clôture : il part en rejet avec son motif, les autres sont facturés.
+
+Gouvernance appliquée.
+
+- La planification (cron, fuseau horaire) est déclarée hors du code ; la fenêtre 2 h – 5 h est réservée avec le propriétaire de l'ERP, qui fixe le débit maximal (D1, D2).
+- Une seule exécution malgré les instances multiples (D4).
+- Alerte d'absence si la clôture n'a pas démarré à 2 h 15 ou n'est pas terminée à 5 h (D3).
+- Criticité 1 en fin de mois : astreinte de l'équipe facturation, propriétaire métier : la direction financière.
+
+Cas B : commandes EDI d'un distributeur
+
+Contexte. Un grand distributeur dépose plusieurs fois par jour des fichiers de commandes EDI (ORDERS) sur un SFTP, le dernier avant 10 h. Il attend une réponse (ORDRSP) indiquant les lignes acceptées, puis accuse réception de cette réponse.
+
+| Étape | Rôle | Déclencheur | Message |
+| 1. Détecter un fichier complet (fichier témoin ou verrou de lecture) | entree-edi | Fichier | — |
+| 2. Calculer l'empreinte, rejeter un doublon, stocker le fichier | entree-edi | — | Document : événement edi.commandes.recues avec référence |
+| 3. Découper en commandes, valider les articles sur la copie locale du référentiel | flux-ventes-edi | Événement | — |
+| 4. Créer chaque commande dans l'ERP | flux-ventes-edi → cnx-erp | — | Appel synchrone, idempotence sur le numéro de commande du distributeur |
+| 5. Agréger les résultats et demander la réponse | flux-ventes-edi → cnx-distributeur | — | Commande distributeur.reponse.a-envoyer |
+| 6. Générer l'ORDRSP et le déposer chez le distributeur | cnx-distributeur | Événement (la commande) | Envoi vers le partenaire |
+| 7. Attendre l'accusé de réception, au plus 2 h | flux-ventes-edi | Fichier (accusé), ou temps (délai dépassé) | État d'attente persisté |
+
+Points de conception.
+
+- Le distributeur apparaît deux fois, avec deux rôles distincts : un adaptateur d'entrée pour ce qu'il envoie, un connecteur pour ce qu'on lui envoie.
+- Une ligne inconnue ne bloque pas le fichier : elle est refusée dans l'ORDRSP, les autres sont créées (E2).
+- Le même fichier déposé deux fois est détecté par son empreinte et ignoré.
+
+Gouvernance appliquée.
+
+- Le dépôt surveillé, sa fenêtre (avant 10 h, jours ouvrés) et le délai d'accusé sont déclarés au catalogue (D2).
+- Alerte d'absence au propriétaire métier (l'administration des ventes) si aucun fichier n'est arrivé à 10 h (D3).
+- Le secret SFTP entrant n'est lisible que par entree-edi, le secret sortant que par cnx-distributeur ; l'ouverture réseau vers le SFTP du distributeur est décidée par l'autorité de conception.
+- Un accusé non reçu dans les 2 h déclenche une alerte et une relance planifiée : l'attente a un propriétaire et un délai (E5).
+
+Cas C : prix ERP à date d'effet
+
+Contexte. Les acheteurs saisissent dans l'ERP des prix valables à une date future, par exemple le 1er du mois suivant. À cette date, le site e-commerce et les caisses des magasins doivent appliquer le nouveau prix, sans écart entre canaux.
+
+| Étape | Rôle | Déclencheur | Message |
+| 1. Détecter la saisie d'un prix futur dans l'ERP | cnx-erp | Changement de données (CDC) | Événement erp.prix.planifie, état complet et date d'effet |
+| 2. Enregistrer le prix en attente | flux-tarifs | Événement | État d'attente persisté |
+| 3. Chaque jour à 0 h, activer les prix dont la date est atteinte | flux-tarifs | Temps | Événement tarifs.prix.actif, clé = code article |
+| 4. Appliquer le prix sur le site | flux-catalogue | Événement | — |
+| 5. Appliquer le prix en caisse | cnx-caisses | Événement | Envoi vers le système de caisse |
+| 6. Chaque nuit, comparer prix de l'ERP, prix publiés et prix en caisse | flux-tarifs | Temps | Événement tarifs.ecart.detecte en cas d'écart |
+
+Points de conception.
+
+- La décision « quel prix s'applique aujourd'hui » est une règle métier : elle appartient à flux-tarifs, pas au connecteur ERP (A1, D1).
+- La clé de message (code article) garantit que deux changements successifs d'un même article sont traités dans l'ordre.
+- Un prix futur annulé dans l'ERP avant sa date produit un nouvel événement qui retire l'état d'attente.
+- La réconciliation nocturne détecte ce que les événements auraient manqué : en asynchrone, la cohérence se vérifie, elle ne se suppose pas.
+
+Gouvernance appliquée.
+
+- Le topic tarifs.prix.actif a un seul producteur (flux-tarifs) ; le site et les caisses y accèdent en lecture sur accord de son propriétaire (A4, B4).
+- Le fuseau horaire de l'activation est déclaré explicitement ; si les magasins sont dans plusieurs fuseaux, l'activation est planifiée par fuseau.
+- Alerte d'absence si des prix étaient planifiés pour le jour et qu'aucun n'a été activé à 0 h 15 (D3).
+- Criticité 1 à l'heure d'activation : un prix faux en caisse a un impact client et légal immédiat.
+
+10. Limites, compromis et points soumis à la critique
+
+Le modèle fait des choix qui ont un coût. Les points ci-dessous sont ceux où une critique est la plus attendue ; chacun indique la position actuelle et la question qui reste ouverte.
+
+| # | Sujet | Position actuelle | Question ouverte |
+| Q1 | Coût de la double traduction | Toujours deux traductions (externe → langage publié → système), au prix d'un développement et d'une latence supplémentaires | En dessous de quel seuil (un seul consommateur, systèmes stables) une liaison directe documentée serait-elle plus raisonnable ? |
+| Q2 | Cohérence à terme | L'asynchrone par défaut (C2) accepte des écarts temporaires, rattrapés par réconciliation (E6) | Quels processus exigent une cohérence immédiate (paiement, réservation de stock rare), et le modèle les traite-t-il assez explicitement ? |
+| Q3 | Frontière entre règle métier et règle technique | Heuristique de A1 : si le métier peut vouloir la changer, c'est une règle métier | Où classer le transcodage d'unités, l'arrondi d'un prix, le filtrage de lignes ? L'heuristique suffit-elle ? |
+| Q4 | Objets partagés entre domaines | Un langage publié par domaine (B2), version de référence publiée par le système maître | Qui possède un objet comme le client quand aucun système n'est clairement maître ? Faut-il un domaine « référentiel » dédié ? |
+| Q5 | Orchestration contre chorégraphie | Orchestration dans un domaine, chorégraphie entre domaines | Comment garder lisible une chaîne de bout en bout qui traverse cinq domaines par événements ? La traçabilité (F3) suffit-elle ? |
+| Q6 | Goulet de gouvernance | Autorité de conception limitée aux décisions non automatisables (F2) | À partir de combien de flux et d'équipes cette autorité doit-elle elle-même être décentralisée par domaine ? |
+| Q7 | Systèmes qui imposent leur mode d'intégration | Un logiciel en ligne qui pousse des notifications (webhooks) est traité par son connecteur | La réception de ces notifications relève-t-elle du connecteur (changement de données) ou d'une entrée (stimulus externe) ? La position actuelle est le connecteur, car l'émetteur est un système dont on est client. |
+| Q8 | Taille de l'organisation | Les hypothèses de la section 1 supposent plusieurs systèmes et plusieurs équipes | Quel sous-ensemble minimal de principes conserver pour une petite organisation, sans perdre la capacité à grandir ? |
+| Q9 | Contrats sémantiques | B3 et les tests de contrat contrôlent la forme des messages | Comment détecter un changement de sens sans changement de forme (un champ « montant » qui passe de HT à TTC) ? |
+
+Ce qui ferait réviser le modèle. Un principe est remis en cause si l'on observe, sur des cas réels, que son respect coûte plus qu'il ne protège, ou qu'il est régulièrement contourné par dérogation (F6). Le registre des dérogations est donc aussi l'instrument d'évolution du modèle.
+
+11. Critères de conformité d'une chaîne d'intégration
+
+Une chaîne d'intégration est conforme au modèle si l'on peut répondre oui à chaque question ci-dessous, ou montrer la dérogation correspondante. La liste sert de grille de revue avant mise en production.
+
+| Question | Principes |
+| Chaque format externe est-il traduit en un seul point, et aucun flux métier ne connaît-il de format externe ? | A1, A2 |
+| Chaque objet d'un système utilisé est-il atteint par son connecteur, et par lui seul ? | A3 |
+| Chaque composant, contrat, déclencheur et accès a-t-il un propriétaire nommé ? | A4 |
+| Les composants ne dépendent-ils que de contrats publiés et versionnés ? | B1, B3 |
+| Les messages utilisent-ils le langage publié d'un domaine identifié ? | B2 |
+| Chaque donnée a-t-elle un système maître, et les copies sont-elles seulement dérivées ? | B4 |
+| Tous les appels synchrones suivent-ils le sens entrée → flux → connecteur → système ? | C1 |
+| Chaque appel synchrone est-il justifié, et les données de référence circulent-elles par événements complets ? | C2, C3 |
+| Les lots volumineux voyagent-ils par référence ? | C4 |
+| Une boucle d'événements est-elle impossible ? | C5 |
+| Chaque déclencheur appartient-il au bon rôle, est-il déclaré et surveillé en cas d'absence ? | D1, D2, D3 |
+| Un déclenchement produit-il un seul traitement quel que soit le nombre d'instances ? | D4 |
+| Chaque traitement est-il rejouable sans doublon, et chaque lot produit-il un compte rendu ? | E1, E2 |
+| Tout échec aboutit-il dans un état observable et rejouable, traité par le rôle qui le comprend ? | E3, E4 |
+| Chaque attente a-t-elle une échéance, et chaque copie critique une réconciliation ? | E5, E6 |
+| La chaîne est-elle déclarée, traçable de bout en bout et visible dans la carte observée ? | F1, F3, F4 |
+| Chaque écart à un principe doit est-il couvert par une dérogation écrite et datée ? | F6 |
+
+Partie 2 — Mise en œuvre de référence et gouvernance outillée
+
+Cette partie montre une façon de réaliser le modèle, avec Apache Camel, Kafka, Kubernetes, Istio et une API Gateway. Aucun de ces composants n'est requis par le modèle : ils outillent ses règles et peuvent être remplacés.
+
+Typologie des déclencheurs
+
+Chaque type de déclencheur a un propriétaire, une mise en œuvre Camel, une garantie d'exécution unique et une surveillance d'absence.
+
+| Déclencheur | Propriétaire | Mise en œuvre Camel | Exécution unique | Surveillance d'absence |
+| Requête | Adaptateur d'entrée | platform-http ou REST DSL, exposé via l'API Gateway | Naturelle : une requête est traitée par une réplique | Trafic anormalement bas par rapport à l'habitude |
+| Fichier | Adaptateur d'entrée | Composants sftp, file ou stockage objet, ou Kamelet dédié | Consommateur unique (composant master de Camel) et registre idempotent partagé | Fichier attendu non arrivé à l'heure limite |
+| Temps | Flux métier | cron ou quartz derrière le composant master, ou CronJob Kubernetes | Élection de leader par bail Kubernetes, ou CronJob avec concurrencyPolicy: Forbid | Exécution non commencée ou non terminée dans sa fenêtre |
+| Événement | Flux métier abonné | Composant kafka, groupe de consommateurs nommé | Garantie par le groupe de consommateurs Kafka (une partition, un consommateur) | Retard de consommation (lag) au-delà d'un seuil |
+| Changement de données | Connecteur du système | Debezium (CDC) ou interrogation périodique par le connecteur avec point de reprise | Consommateur unique et point de reprise persisté | Aucun changement détecté sur une période où il y en a toujours |
+
+Contrôles de gouvernance communs.
+
+- Chaque déclencheur apparaît au catalogue : type, propriétaire, fenêtre ou fréquence attendue, volumétrie.
+- Les planifications sont des paramètres déclarés dans Git (expression cron, fuseau horaire), jamais codées en dur.
+- Une politique Kyverno ou OPA refuse un déploiement portant un déclencheur planifié ou fichier sans label declencheur ni fenêtre d'absence déclarée.
+- Les planifications qui sollicitent l'ERP sont placées dans des fenêtres validées par son propriétaire, pour éviter qu'elles se chevauchent.
+
+API Gateway
+
+Rôle. Seule porte d'entrée vers les services internes depuis l'extérieur du cluster : sites web, applications mobiles, partenaires.
+
+But. Contrôler qui consomme quelles API, dans quelles limites et dans quelle version. Une API absente du gateway n'existe pas pour l'extérieur.
+
+Concepts théoriques.
+
+- Trafic nord-sud : le trafic qui entre dans le système ou en sort, par opposition au trafic est-ouest entre services internes.
+- Façade : le gateway masque l'organisation interne ; les services peuvent évoluer sans que les consommateurs le voient.
+- Gestion du cycle de vie des API : publication, versioning, dépréciation et retrait annoncés.
+- Contrat d'API : chaque API est décrite par une spécification (OpenAPI) qui fait foi.
+
+Fonctions portées.
+
+- Authentification et autorisation des consommateurs (OAuth2, OpenID Connect, clés d'API).
+- Quotas et limitation de débit par consommateur.
+- Versioning et routage vers la bonne version.
+- Portail développeur et catalogue des API exposées.
+
+Règles de gouvernance.
+
+- Seules les API d'entrée (couche Entrées) sont exposées ; un connecteur système n'est jamais publié à l'extérieur.
+- Toute API exposée a une spécification OpenAPI, un propriétaire et une classe de criticité.
+- Une rupture de compatibilité impose une nouvelle version majeure et une période de coexistence annoncée.
+- La configuration du gateway est déclarée dans Git, jamais modifiée à la main en production.
+
+Istio (maillage de services)
+
+Rôle. Gouverner le trafic entre services à l'intérieur du cluster, et la sortie vers les systèmes externes.
+
+But. Rendre chaque appel identifié, chiffré et autorisé explicitement. Les règles d'accès sont imposées par le réseau, pas par la discipline des équipes.
+
+Concepts théoriques.
+
+- Trafic est-ouest : les appels entre services internes.
+- Service mesh : un proxy (sidecar) accompagne chaque service et applique les règles sans modifier le code applicatif.
+- Zero trust : aucun appel n'est fiable par défaut, même à l'intérieur du cluster ; chaque appel prouve son identité.
+- Identité de workload : chaque service est identifié par son namespace et son ServiceAccount, via un certificat mTLS.
+
+Ressources clés.
+
+| Ressource | Rôle |
+| PeerAuthentication | Impose le mTLS en mode STRICT : tout appel est chiffré et identifié. |
+| AuthorizationPolicy | Déclare qui peut appeler qui. Placée dans le namespace du service appelé. |
+| ServiceEntry | Déclare une destination externe (l'ERP). exportTo limite les namespaces qui la voient. |
+| Gateway et VirtualService | Routent le trafic sortant vers l'egress gateway. |
+| Egress gateway | Point de sortie unique et contrôlé vers l'extérieur, avec une IP fixe. |
+
+Règles de gouvernance.
+
+- mTLS STRICT sur tout le maillage.
+- Une politique vide (spec: {}) dans chaque namespace refuse tout par défaut ; seuls les accès déclarés sont ouverts.
+- outboundTrafficPolicy: REGISTRY_ONLY : seules les destinations externes déclarées sont joignables.
+- L'AuthorizationPolicy vit dans le dépôt du service appelé : toute demande d'accès devient une pull request validée par son propriétaire.
+- Seule l'équipe plateforme crée des ServiceEntry et configure l'egress gateway.
+
+Kafka (bus d'événements)
+
+Rôle. Transporter les événements métier entre systèmes de façon asynchrone et durable.
+
+But. Découpler les systèmes : l'ERP publie ses changements une fois, et chaque flux intéressé s'y abonne au lieu d'interroger l'ERP. L'ERP n'est plus le goulot de tous les flux.
+
+Concepts théoriques.
+
+- Architecture orientée événements : un système annonce ce qui s'est passé (« client modifié ») sans savoir qui l'écoute.
+- Publication-abonnement : un producteur, plusieurs consommateurs indépendants, chacun à son rythme.
+- Journal immuable et rejouable : les événements sont conservés ; un nouveau consommateur peut relire l'historique.
+- Capture des changements (CDC) : transformer les modifications d'un système en événements, par exemple avec un outil comme Debezium ou depuis le connecteur.
+- Copie locale (read model) : un flux garde sa propre vue des données de référence, alimentée par les événements.
+- Idempotence : traiter deux fois le même événement donne le même résultat ; indispensable car un événement peut être livré plusieurs fois.
+
+Outillage de gouvernance.
+
+- Un opérateur comme Strimzi déclare topics et droits en YAML (KafkaTopic, KafkaUser), versionnés dans Git.
+- Un registre de schémas (Apicurio, par exemple) impose le modèle commun et vérifie la compatibilité des versions.
+- Les ACL définissent qui peut produire et qui peut consommer sur chaque topic.
+
+Règles de gouvernance.
+
+- Nommage des topics : systeme.objet.evenement, par exemple erp.client.modifie.
+- Un seul producteur par topic : le connecteur du système source.
+- Aucun topic sans schéma enregistré ni propriétaire.
+- Compatibilité ascendante obligatoire des schémas ; une rupture impose un nouveau topic versionné.
+- Chaque domaine a sa file d'erreurs (DLQ), supervisée.
+
+Camel : connecteurs systèmes
+
+Rôle. Un connecteur par système (ERP, CRM, WMS). C'est le seul composant autorisé à parler à ce système.
+
+But. Isoler la complexité technique du système (protocole, authentification, format propriétaire). Si l'ERP change, seul son connecteur change.
+
+Concepts théoriques.
+
+- Adaptateur (architecture hexagonale) : traduit entre le langage d'un système et le modèle commun.
+- Couche anti-corruption : empêche les concepts propres à l'ERP de se diffuser dans le reste du SI.
+- Point d'accès unique : toutes les règles d'accès au système (quotas, reprises, cache) sont concentrées en un seul endroit.
+- Disjoncteur (circuit breaker) : coupe les appels quand le système est en difficulté, pour ne pas l'aggraver.
+
+Responsabilités.
+
+- Exposer des opérations métier simples en synchrone (lireClient, creerCommande), en REST interne.
+- Publier dans Kafka les changements du système (erp.client.modifie).
+- Traduire entre format du système et modèle commun.
+- Protéger le système : limitation de débit, cache, reprises, disjoncteur.
+
+Ce qu'un connecteur ne fait jamais.
+
+- Porter une règle métier ou un routage décidé par le métier.
+- Appeler un autre connecteur ou un flux métier.
+
+Règles de gouvernance.
+
+- Un connecteur = une application déployée dans son propre namespace (system-erp).
+- Il est l'unique détenteur des secrets du système (compte technique dans un coffre comme Vault).
+- Nommage des routes : cnx.<systeme>.<objet>.<action>, par exemple cnx.erp.client.lire.
+- Propriétaire : l'équipe qui connaît le système, ou l'équipe intégration.
+
+Camel : flux métier
+
+Rôle. Un flux par processus métier : créer une commande, synchroniser les tarifs, réconcilier les stocks.
+
+But. Porter la logique d'orchestration du processus sans dépendre des systèmes techniques. Un flux ignore si l'ERP est SAP ou un autre produit.
+
+Concepts théoriques.
+
+- Orchestration : un flux pilote les étapes d'un processus en appelant les connecteurs dans un ordre défini.
+- Chorégraphie : les flux réagissent aux événements des autres, sans chef d'orchestre ; c'est le mode de communication entre domaines.
+- Enterprise Integration Patterns (le vocabulaire sur lequel Camel est construit) : Content Enricher pour compléter un message, Content-Based Router pour aiguiller, Splitter et Aggregator pour découper et regrouper, Idempotent Consumer pour ignorer les doublons.
+- Saga et compensation : sans transaction distribuée, chaque étape a une action inverse qui annule son effet en cas d'échec.
+
+Règles de gouvernance.
+
+- Un flux ne manipule que le modèle commun, jamais le format brut d'un système.
+- Il appelle uniquement des connecteurs, jamais un système directement.
+- Aucun appel synchrone entre flux métier : ils communiquent par événements Kafka.
+- Les données de référence sont lues dans une copie locale alimentée par Kafka, pas dans l'ERP.
+- Un flux est nommé d'après ce qu'il fait pour le métier (« synchroniser les clients »), jamais d'après les systèmes qu'il relie (« flux SAP-Salesforce »).
+- Nommage des routes : flux.<domaine>.<objet>.<action>, par exemple flux.ventes.commande.creer.
+- Déploiement : une application par domaine métier (flux-ventes, flux-logistique).
+
+Camel : entrées
+
+Rôle. Recevoir les demandes venues de l'extérieur par un canal donné : REST, fichiers, SFTP partenaires, EDI.
+
+But. Absorber la diversité des canaux et des formats externes pour que les flux métier ne reçoivent que du modèle commun.
+
+Concepts théoriques.
+
+- Canal : un point d'arrivée spécifique à un type de consommateur ou de partenaire.
+- Normalizer (pattern d'intégration) : convertit plusieurs formats externes vers un format unique.
+- Validation à la frontière : un message invalide est rejeté à l'entrée, jamais transmis plus loin.
+
+Responsabilités.
+
+- Valider le message (schéma, champs obligatoires) et rejeter avec une erreur explicite.
+- Convertir le format externe vers le modèle commun.
+- Générer l'identifiant de corrélation s'il n'existe pas.
+- Transmettre au flux métier, en synchrone ou en déposant un événement.
+
+Règles de gouvernance.
+
+- Les entrées REST sont les seules API publiées sur l'API Gateway.
+- Une entrée ne contient aucune logique métier.
+- Nommage des routes : entree.<canal>.<objet>.<action>, par exemple entree.web.commande.recevoir.
+- Chaque partenaire a son canal identifié et ses quotas.
+
+Camel : traduction du modèle en couches
+
+| Sujet | Règle |
+| Déploiement | Un connecteur = une application (Camel Quarkus ou Spring Boot) ; les flux métier sont regroupés en une application par domaine |
+| Communication dans une application | Endpoints direct: entre routes |
+| Communication synchrone entre applications | REST interne via Istio |
+| Communication asynchrone | Topics Kafka |
+| Réutilisation technique | Kamelets (lire un SFTP, appeler une API OAuth2) |
+| Nommage des routes | couche.domaine.action : cnx.erp.client.lire, flux.ventes.commande.creer, entree.web.commande.recevoir |
+| Nommage des topics | systeme.objet.evenement : erp.client.modifie |
+| Standards communs | Starter Camel hérité par tout projet : gestion d'erreurs, identifiant de corrélation, métriques |
+
+L'organisation des dépôts qui découle de ce modèle est décrite dans la section Socle commun.
+
+Socle commun
+
+Le socle fait appliquer les standards par défaut : un nouveau projet en hérite sans effort, au lieu de les respecter par contrôle manuel.
+
+| Élément | Rôle | Contenu |
+| Starter Camel | Modèle de projet dont hérite toute application | Gestion d'erreurs et DLQ, identifiant de corrélation, traces OpenTelemetry, métriques, logs sans données personnelles, lecture des secrets |
+| Kamelets | Briques techniques réutilisables | Lire un SFTP, appeler une API OAuth2, publier sur Kafka avec schéma |
+| Schémas du modèle commun | Contrats partagés entre couches | Définitions Avro ou JSON Schema de Client, Article, Commande, publiées dans le registre |
+
+Concepts théoriques.
+
+- Modèle canonique : un format commun évite de traduire chaque système vers chaque autre ; on traduit une fois vers le commun.
+- Contrat plutôt que librairie : partager des schémas, pas une grosse librairie Java, évite de coupler les cycles de livraison des équipes.
+- Chemin balisé (golden path) : la façon standard de faire est aussi la plus simple.
+
+Organisation des dépôts.
+
+connecteurs/
+  cnx-erp/        routes, mapping ERP <-> modèle commun
+  cnx-wms/
+flux/
+  flux-ventes/    commande.creer, commande.annuler
+  flux-logistique/
+entrees/
+  entree-web/
+  entree-edi/
+socle/
+  kamelets/       briques techniques réutilisables
+  schemas/        modèle commun (registre)
+  starter/        erreurs, corrélation, métriques
+
+Kubernetes, GitOps et politiques
+
+Rôle. Kubernetes est le cadre d'exécution et d'organisation de tous les composants. GitOps et les politiques en font l'outil de la gouvernance.
+
+But. Rendre toute connexion déclarée, validée automatiquement et traçable. Ce qui n'est pas dans Git n'est pas déployable.
+
+Concepts théoriques.
+
+- Infrastructure déclarative : on décrit l'état voulu, la plateforme le réalise et le maintient.
+- GitOps : Git est la source de vérité ; un outil comme Argo CD aligne le cluster sur Git en continu.
+- Policy as code : les règles de gouvernance sont du code exécuté à chaque déploiement (Kyverno ou OPA Gatekeeper).
+- Défense en profondeur : plusieurs verrous indépendants, pour qu'un contournement d'un seul ne suffise pas.
+
+Organisation.
+
+- Un namespace par domaine et par couche : system-erp, ventes-flux, entree-web.
+- Labels obligatoires sur chaque déploiement : flux-id, domaine, couche, owner, criticite.
+- NetworkPolicy de refus par défaut en sortie, complémentaire d'Istio.
+- RBAC : seules les équipes propriétaires modifient leur namespace ; seule l'équipe plateforme modifie les ressources de réseau partagées.
+
+Politiques automatiques (exemples).
+
+- Refuser un déploiement sans les labels obligatoires.
+- Refuser hostNetwork: true et la désactivation du sidecar Istio, sauf exception documentée.
+- Refuser un secret ERP hors du namespace du connecteur.
+- Refuser un topic Kafka sans schéma enregistré.
+
+Point d'entrée unique vers l'ERP
+
+L'ERP est hébergé hors du cluster. Seul le connecteur ERP doit pouvoir le joindre, grâce à une chaîne de verrous indépendants, complétée par une preuve automatique.
+
+| Verrou | Outil | Effet |
+| 1. Fermer les sorties | NetworkPolicy Kubernetes | Les pods ne sortent que vers le DNS, le maillage et l'egress gateway, y compris les pods sans sidecar. |
+| 2. Rendre l'ERP invisible | REGISTRY_ONLY et ServiceEntry avec exportTo: ["system-erp"] | L'ERP n'existe que pour le namespace du connecteur. |
+| 3. Un seul passage nominatif | Egress gateway et AuthorizationPolicy | Seule l'identité cluster.local/ns/system-erp/sa/erp-connector sort vers l'ERP, avec une IP fixe. |
+| 4. Empêcher de défaire les verrous | RBAC et Kyverno ou OPA | Personne d'autre que l'équipe plateforme ne crée de ServiceEntry ou ne désactive le sidecar. |
+| 5. Fermer côté ERP | Pare-feu et compte technique unique | L'ERP n'accepte que l'IP de l'egress gateway et un seul compte d'intégration. |
+
+La preuve automatique.
+
+- Un test de non-régression, en CI et planifié, tente d'appeler l'ERP depuis un autre namespace : il réussit si l'appel échoue.
+- Les journaux de l'egress gateway ne doivent montrer qu'une seule identité source vers l'ERP ; toute autre déclenche une alerte.
+- L'inventaire des intégrations historiques en point-à-point (accès directs à la base, ETL) est tenu avec un plan de migration vers le connecteur.
+
+Gouvernance : rôles, cycle de vie, catalogue, observabilité
+
+La gouvernance repose sur des politiques automatiques ; les instances humaines ne traitent que les décisions structurantes.
+
+Rôles.
+
+| Rôle | Responsabilités |
+| Autorité de conception | Valide l'ajout d'un nouveau système, les évolutions du modèle commun et les exceptions aux règles. |
+| Équipe plateforme | Opère Kubernetes, Istio, Kafka et le gateway ; maintient les politiques, le starter et l'egress. |
+| Propriétaire de connecteur | Garantit l'accès au système, valide les demandes d'accès par pull request. |
+| Propriétaire métier d'un flux | Décide des évolutions fonctionnelles, reçoit les alertes métier. |
+| Propriétaire technique d'un flux | Développe, déploie, reçoit les alertes techniques. |
+
+Cycle de vie d'un flux.
+
+1. Déclarer dans Git : route Camel, topics, droits Istio, API du gateway et fiche catalogue, dans la même pull request.
+2. Valider automatiquement : politiques Kyverno ou OPA, compatibilité des schémas, tests.
+3. Déployer en GitOps : Argo CD aligne le cluster, par domaine.
+4. Observer : traces, métriques, file d'erreurs, comparaison avec la carte déclarée.
+5. Retirer : un flux sans propriétaire ou sans trafic est revu, puis supprimé avec ses droits et ses topics.
+
+Catalogue des flux. Généré depuis Git et les labels Kubernetes. Pour chaque flux : source, cible, déclencheur, volumétrie, criticité, propriétaires, systèmes appelés, topics produits et consommés.
+
+Classes de criticité.
+
+| Classe | Exemple | Supervision et reprise |
+| 1 – Critique | Prise de commande | Alerte immédiate, astreinte, rejeu prioritaire |
+| 2 – Important | Synchronisation des tarifs | Alerte en heures ouvrées, rejeu dans la journée |
+| 3 – Standard | Export statistique | Rapport quotidien, rejeu planifié |
+
+Observabilité.
+
+- Un identifiant de corrélation propagé de l'entrée jusqu'au connecteur, y compris dans les en-têtes Kafka.
+- Traces OpenTelemetry pour suivre un message de bout en bout.
+- Kiali pour le graphe des appels réels : un appel observé mais non déclaré est une anomalie de gouvernance.
+- Une file d'erreurs par domaine, avec rejeu et alerte au propriétaire du flux.
+
+Responsabilités (RACI)
+
+Chaque activité a un seul responsable final (A). Le propriétaire d'un actif décide de qui y accède ; la plateforme fournit les moyens, pas les décisions métier.
+
+R = réalise, A = décide et rend compte, C = consulté, I = informé.
+
+| Activité | Autorité de conception | Équipe plateforme | Propriétaire de connecteur | Équipe de flux | Sécurité |
+| Intégrer un nouveau système (nouveau connecteur) | A | C | R | I | C |
+| Ajouter une opération à un connecteur existant | C | I | A/R | C | I |
+| Accorder un accès synchrone à un connecteur | I | I | A/R | R (demande) | C |
+| Créer un topic Kafka | I | C | A/R (topic de son système) | A/R (topic de son domaine) | I |
+| Accorder un accès en lecture à un topic | I | I | A (propriétaire du topic) | R (demande) | C si données sensibles |
+| Faire évoluer le modèle commun | A | I | C | R (proposition) | C |
+| Exposer une API à l'extérieur | C | R (gateway) | I | A | C |
+| Maintenir politiques, starter, Kamelets | C | A/R | C | C | C |
+| Ouvrir une sortie vers un système externe (egress) | A | R | C | I | C |
+| Traiter un incident sur un flux | I | C (si infrastructure) | C | A/R | I |
+| Retirer un flux ou un accès | I | R (nettoyage) | C | A | I |
+
+Un rôle peut être tenu par une même équipe dans une petite organisation ; la règle est qu'un nom figure dans chaque case A.
+
+Réutilisabilité des assets et des accès
+
+La règle est « réutiliser avant de créer » : un nouveau flux commence par chercher dans le catalogue ce qui existe déjà. Un actif est réutilisable s'il est trouvable, documenté, versionné et accessible par une demande standard.
+
+Les actifs réutilisables.
+
+| Actif | Exemple | Propriétaire | Comment le réutiliser |
+| Opération de connecteur | GET /clients/{id} sur cnx-erp | Propriétaire du connecteur | Demande d'accès par pull request sur l'AuthorizationPolicy |
+| Topic d'événements | erp.article.modifie | Producteur du topic | Demande d'accès en lecture par pull request sur un KafkaUser |
+| Schéma du modèle commun | Article v3 | Autorité de conception | Référence depuis le registre, jamais copié |
+| Kamelet | sftp-partenaire-source | Équipe plateforme | Paramétrage dans la route, sans code |
+| Starter Camel | integration-starter 2.x | Équipe plateforme | Modèle de tout nouveau projet |
+| Modèle de politique | AuthorizationPolicy type pour un connecteur | Équipe plateforme | Copie du modèle, adaptation des sources |
+
+Réutiliser un accès : le circuit de demande.
+
+1. L'équipe demandeuse trouve l'actif dans le catalogue (opération, topic, schéma).
+2. Elle ouvre une pull request sur le dépôt du propriétaire : ajout de son identité dans l'AuthorizationPolicy ou création de son KafkaUser.
+3. La pull request déclare le besoin : opération ou topic, volumétrie attendue, criticité, données sensibles ou non.
+4. Le propriétaire approuve, ou consulte la sécurité si des données sensibles sont concernées.
+5. La fusion déploie l'accès par GitOps et met à jour le catalogue.
+
+Règles d'accès.
+
+- Moindre privilège : un accès porte sur des opérations précises (chemin et méthode HTTP) ou un topic précis, en lecture seule par défaut.
+- Identité par application : un ServiceAccount et un KafkaUser par application, jamais partagés entre équipes.
+- Accès nominatif et traçable : chaque accès a une pull request d'origine, un demandeur et une date.
+- Revue périodique : chaque trimestre, un accès sans trafic observé est proposé au retrait.
+
+Signes d'une mauvaise réutilisation.
+
+- Deux connecteurs pour le même système.
+- Un flux qui copie un schéma au lieu de le référencer.
+- Un topic « privé » qui duplique un événement déjà publié.
+
+Approche synchrone
+
+En synchrone, l'appelant attend la réponse : l'accès se gouverne par opération, et la priorité est de protéger le système appelé. Elle est réservée aux besoins temps réel (stock disponible, prix au moment de la commande) et aux écritures qui exigent une réponse immédiate (création de commande).
+
+Forme concrète.
+
+| Préoccupation | Où elle est traitée | Ressource |
+| Contrat | Connecteur | Spécification OpenAPI versionnée, publiée au catalogue |
+| Qui appelle quelle opération | Istio, côté connecteur | AuthorizationPolicy avec méthodes et chemins |
+| Délai maximal et reprises | Istio | VirtualService : timeout, retries |
+| Protection contre un système lent | Istio | DestinationRule : connectionPool, outlierDetection |
+| Quota par appelant | Connecteur Camel | Limitation de débit par identité appelante |
+| Doublons sur les écritures | Connecteur Camel | En-tête Idempotency-Key et Idempotent Consumer |
+| Données peu volatiles | Connecteur Camel | Cache avec durée de vie déclarée |
+
+Exemple : accès en lecture seule au stock pour l'équipe e-commerce.
+
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: cnx-erp-acces
+  namespace: system-erp
+spec:
+  selector:
+    matchLabels:
+      app: cnx-erp
+  action: ALLOW
+  rules:
+  - from:   # flux ventes : lecture client et création de commande
+    - source:
+        principals: ["cluster.local/ns/ventes-flux/sa/flux-ventes"]
+    to:
+    - operation:
+        methods: ["GET"]
+        paths: ["/clients/*", "/stocks/*"]
+    - operation:
+        methods: ["POST"]
+        paths: ["/commandes"]
+  - from:   # e-commerce : lecture du stock uniquement
+    - source:
+        principals: ["cluster.local/ns/ecommerce-flux/sa/flux-catalogue"]
+    to:
+    - operation:
+        methods: ["GET"]
+        paths: ["/stocks/*"]
+
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: cnx-erp
+  namespace: system-erp
+spec:
+  host: cnx-erp.system-erp.svc.cluster.local
+  trafficPolicy:
+    connectionPool:
+      http:
+        http1MaxPendingRequests: 50
+    outlierDetection:
+      consecutive5xxErrors: 5
+      interval: 30s
+      baseEjectionTime: 60s
+
+Règles propres au synchrone.
+
+- Les reprises sont configurées à un seul endroit (Istio ou Camel, pas les deux), sinon les tentatives se multiplient et surchargent l'ERP.
+- Un délai maximal est toujours déclaré ; une chaîne d'appels a des délais décroissants de l'entrée vers le connecteur.
+- Une écriture n'est jamais reprise sans clé d'idempotence.
+- Une lecture synchrone répétée d'une donnée de référence doit migrer vers l'asynchrone (copie locale alimentée par Kafka).
+
+Les valeurs numériques ci-dessus sont des exemples, à calibrer selon la capacité réelle de l'ERP.
+
+Approche asynchrone
+
+En asynchrone, le producteur ignore ses consommateurs : l'accès se gouverne par topic, et la priorité est la qualité du contrat (schéma) et la traçabilité des abonnés. C'est le mode par défaut pour les données de référence et pour toute communication entre domaines.
+
+Forme concrète.
+
+| Préoccupation | Où elle est traitée | Ressource |
+| Contrat | Registre de schémas | Schéma Avro ou JSON Schema, compatibilité BACKWARD imposée |
+| Existence du topic | Opérateur Kafka | KafkaTopic déclaré dans Git (partitions, rétention) |
+| Qui produit, qui consomme | Opérateur Kafka | KafkaUser avec ACL par topic et par groupe de consommateurs |
+| Ordre des événements | Producteur | Clé de message = identifiant métier (numéro client, code article) |
+| Publication fiable | Connecteur | Pattern outbox ou CDC : pas d'événement perdu ni inventé |
+| Doublons | Consommateur | Traitement idempotent |
+| Échecs | Consommateur | Reprises, puis file d'erreurs du domaine (ventes.dlq) |
+
+Deux styles d'événement.
+
+- Notification : l'événement dit ce qui a changé (« article 4711 modifié »), le consommateur rappelle le connecteur pour le détail. Simple, mais réintroduit des appels synchrones.
+- Transfert d'état : l'événement porte l'objet complet dans le modèle commun. C'est le style recommandé pour les données de référence : il supprime les relectures de l'ERP.
+
+Exemple : le topic des articles et l'accès de l'équipe e-commerce (Strimzi).
+
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: erp.article.modifie
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: integration
+    owner: equipe-erp
+    criticite: "2"
+spec:
+  partitions: 6
+  replicas: 3
+  config:
+    retention.ms: "604800000"   # 7 jours, permet le rejeu
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaUser
+metadata:
+  name: flux-catalogue
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: integration
+spec:
+  authentication:
+    type: tls
+  authorization:
+    type: simple
+    acls:
+    - resource:
+        type: topic
+        name: erp.article.modifie
+        patternType: literal
+      operations: [Read, Describe]
+    - resource:
+        type: group
+        name: flux-catalogue.articles
+        patternType: literal
+      operations: [Read]
+
+Règles propres à l'asynchrone.
+
+- Un seul producteur par topic ; ses ACL d'écriture ne sont accordées qu'à lui.
+- Groupes de consommateurs nommés <application>.<usage>, pour savoir qui lit quoi.
+- La rétention est choisie pour permettre le rejeu d'un consommateur en panne ; un nouveau consommateur s'initialise depuis un topic compacté ou une extraction initiale.
+- Une rupture de schéma impose un nouveau topic versionné (erp.article.modifie.v2) et une période de double publication.
+
+Les partitions et la rétention sont des valeurs d'exemple, à dimensionner selon les volumes.
+
+Cas d'usage et application du modèle
+
+Cinq situations réalistes montrent comment le modèle s'applique, de la conception à la validation.
+
+Cas 1 : prise de commande web (mixte)
+
+Contexte. Un client valide son panier. Il faut vérifier le stock et créer la commande dans l'ERP immédiatement, puis déclencher la préparation en entrepôt.
+
+[embedded content: prise de commande web · synchrone vers l'ERP, asynchrone vers le WMS]
+
+Mise en œuvre.
+
+1. entree-web valide le panier, génère l'identifiant de corrélation et le convertit en Commande du modèle commun.
+2. flux-ventes appelle cnx-erp en synchrone : lecture du stock, puis création de la commande avec une clé d'idempotence.
+3. flux-ventes publie ventes.commande.creee et répond au client.
+4. cnx-wms consomme l'événement et crée la préparation dans le WMS, à son rythme.
+
+Application de la gouvernance.
+
+- Une pull request dans le dépôt de cnx-erp ajoute l'identité de flux-ventes sur GET /stocks/* et POST /commandes ; le propriétaire de l'ERP approuve.
+- L'équipe ventes crée le KafkaTopic ventes.commande.creee et enregistre le schéma ; l'équipe WMS demande l'accès en lecture par un KafkaUser.
+- Classe de criticité 1 : alerte immédiate, astreinte, rejeu prioritaire depuis ventes.dlq.
+- Si le WMS est indisponible, la commande est quand même prise : les événements attendent dans Kafka.
+
+Cas 2 : référentiel articles partagé (asynchrone)
+
+Contexte. Le site e-commerce, le WMS et l'équipe décisionnelle ont tous besoin des articles et de leurs prix. Aujourd'hui chacun interroge l'ERP.
+
+Mise en œuvre. cnx-erp capte les modifications d'articles (CDC ou extraction périodique) et publie erp.article.modifie avec l'article complet. Chaque consommateur tient sa copie locale.
+
+Application de la gouvernance.
+
+- L'équipe décisionnelle trouve le topic dans le catalogue et ouvre une pull request créant son KafkaUser en lecture seule.
+- Le propriétaire du topic (équipe ERP) approuve sans rien développer ; la charge sur l'ERP ne change pas.
+- Les anciens accès directs en lecture à l'ERP sont retirés une fois les consommateurs migrés.
+
+Cas 3 : nouveau transporteur partenaire (entrée fichier)
+
+Contexte. Un transporteur envoie chaque heure un fichier de suivi des colis sur SFTP.
+
+Mise en œuvre. entree-edi réutilise le Kamelet sftp-partenaire-source, convertit le format du transporteur en SuiviExpedition et publie logistique.expedition.suivie.
+
+Application de la gouvernance.
+
+- Aucun nouveau connecteur : seul un canal d'entrée est ajouté, réutilisant une brique existante.
+- Le secret SFTP du partenaire est stocké dans le coffre, accessible au seul namespace entree-edi.
+- L'ouverture de la sortie vers le serveur SFTP passe par l'egress gateway : décision de l'autorité de conception, réalisation par la plateforme.
+- Le nouveau schéma SuiviExpedition est revu par l'autorité de conception avant publication.
+
+Cas 4 : demande d'accès direct refusée
+
+Contexte. L'équipe marketing veut interroger directement la base de l'ERP pour cibler une campagne.
+
+Ce qui se passe. Le déploiement d'un service vers l'ERP est bloqué par les verrous : NetworkPolicy, ServiceEntry invisible, pare-feu de l'ERP.
+
+Application de la gouvernance. L'autorité de conception propose l'alternative : consommer erp.client.modifie et constituer une copie locale. Le besoin est servi sans nouvel accès à l'ERP, et la sécurité est consultée car les données client sont personnelles.
+
+Cas 5 : remplacement de l'ERP
+
+Contexte. L'entreprise migre vers un nouvel ERP.
+
+Ce qui change. Seul cnx-erp est réécrit : il parle au nouvel ERP et continue d'exposer les mêmes opérations et de publier les mêmes topics dans le même modèle commun.
+
+Application de la gouvernance. Les flux métier, les entrées et les consommateurs Kafka ne changent pas. Le catalogue indique précisément qui dépend de chaque opération et de chaque topic, ce qui permet de planifier les tests de non-régression.
+
+Glossaire des concepts
+
+| Concept | Définition |
+| Adaptateur | Composant qui traduit entre le langage d'un système et le modèle commun (architecture hexagonale). |
+| Chorégraphie | Coordination par événements, sans chef d'orchestre : chaque service réagit à ce qu'il observe. |
+| Couche anti-corruption | Frontière qui empêche les concepts d'un système de se diffuser dans le reste du SI. |
+| Capture des changements (CDC) | Transformation des modifications d'un système en flux d'événements. |
+| Disjoncteur (circuit breaker) | Mécanisme qui suspend les appels vers un système défaillant pour le protéger. |
+| Egress gateway | Point de sortie unique et contrôlé du maillage vers l'extérieur. |
+| Enterprise Integration Patterns | Catalogue de patterns d'intégration (Enricher, Router, Splitter…) sur lequel Camel est construit. |
+| File d'erreurs (DLQ) | File où sont déposés les messages en échec, pour analyse et rejeu. |
+| GitOps | Pratique où Git est la source de vérité et la plateforme s'aligne automatiquement dessus. |
+| Idempotence | Propriété d'un traitement qui donne le même résultat s'il est rejoué. |
+| Kamelet | Brique Camel réutilisable et paramétrable, qui encapsule une source ou une destination technique. |
+| Modèle canonique | Format commun des objets métier partagés entre systèmes. |
+| mTLS | TLS mutuel : les deux parties d'un appel prouvent leur identité par certificat. |
+| Orchestration | Coordination centralisée d'un processus par un composant qui appelle les autres. |
+| Policy as code | Règles de gouvernance exprimées en code et appliquées automatiquement. |
+| Saga | Processus distribué dont chaque étape a une action de compensation en cas d'échec. |
+| Service mesh | Couche d'infrastructure qui gère le trafic entre services via des proxys. |
+| Trafic nord-sud / est-ouest | Trafic entrant ou sortant du système / trafic entre services internes. |
+| Zero trust | Principe selon lequel aucun appel n'est fiable par défaut, même en interne. |

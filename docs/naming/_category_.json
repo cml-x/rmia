@@ -1,0 +1,18 @@
+{
+  "label": "Naming Conventions",
+  "position": 5,
+  "link": {
+    "type": "generated-index",
+    "slug": "/naming",
+    "description": "How to name entries, business flows, connectors, Kafka topics, chains, projects and environments so that an integration estate reads the same from the catalog to the logs, in organizations of every shape.",
+    "keywords": [
+      "naming conventions",
+      "integration naming",
+      "Kafka topic naming",
+      "consumer group naming",
+      "Apache Camel route naming",
+      "integration catalog"
+    ],
+    "image": "/img/previews/naming.png"
+  }
+}

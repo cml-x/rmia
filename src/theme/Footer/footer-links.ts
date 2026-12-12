@@ -1,0 +1,66 @@
+export interface FooterLink {
+  label: string;
+  href: string;
+  internal?: boolean;
+}
+
+export interface FooterColumn {
+  title: string;
+  links: FooterLink[];
+}
+
+export interface FooterSites {
+  www: string;
+  blog: string;
+  docs: string;
+  app: string;
+}
+
+export const FOOTER_TAGLINE = 'Camel eXchange. The open control plane for integration.';
+
+export const FOOTER_NOTICE =
+  'RMIA is published under CC BY 4.0 and depends on no product. Apache Camel is a trademark of the Apache Software Foundation. Other marks belong to their owners.';
+
+export function footerColumns({www, app, docs, blog}: FooterSites): FooterColumn[] {
+  const site = (path: string): string => `${www}${path}`;
+  return [
+    {
+      title: 'RMIA',
+      links: [
+        {label: 'The model', href: '/model/', internal: true},
+        {label: 'Principles', href: '/principles/', internal: true},
+        {label: 'Integration patterns', href: '/patterns/', internal: true},
+        {label: 'Naming conventions', href: '/naming/', internal: true},
+        {label: 'AI and agents', href: '/ai-and-agents/', internal: true},
+        {label: 'Contributing', href: '/contributing/', internal: true},
+      ],
+    },
+    {
+      title: 'Camel X',
+      links: [
+        {label: 'Platform', href: site('/platform')},
+        {label: 'Documentation', href: docs},
+        {label: 'Template reference', href: `${docs}/library/templates/`},
+        {label: 'Blog', href: blog},
+        {label: 'Get started', href: app},
+      ],
+    },
+    {
+      title: 'Company',
+      links: [
+        {label: 'About', href: site('/about')},
+        {label: 'Careers', href: site('/careers')},
+        {label: 'Partners', href: site('/partners')},
+        {label: 'Contact', href: site('/contact')},
+      ],
+    },
+  ];
+}
+
+export function footerLegalLinks({www}: FooterSites): FooterLink[] {
+  return [
+    {label: 'Privacy', href: `${www}/privacy`},
+    {label: 'Terms', href: `${www}/terms`},
+    {label: 'Legal', href: `${www}/legal`},
+  ];
+}

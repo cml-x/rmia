@@ -1,0 +1,15 @@
+{
+  "label": "Contributing",
+  "position": 10,
+  "link": {
+    "type": "generated-index",
+    "slug": "/contributing",
+    "description": "How to propose a change to a principle, a pattern, a case study or a field note.",
+    "keywords": [
+      "integration architecture",
+      "open reference model",
+      "contributing"
+    ],
+    "image": "/img/previews/contributing.png"
+  }
+}

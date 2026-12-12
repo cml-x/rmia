@@ -1,0 +1,11 @@
+{
+  "label": "Naming by Ecosystem",
+  "position": 7,
+  "link": {
+    "type": "generated-index",
+    "slug": "/naming/ecosystems",
+    "description": "The generic naming conventions applied to each integration ecosystem: Kafka events, REST and HTTP APIs, EDI and B2B, files and batches, message queues, SAP, SaaS applications and databases.",
+    "keywords": ["naming conventions", "Kafka topic naming", "REST API naming", "EDI naming", "SAP integration naming", "integration ecosystems"],
+    "image": "/img/previews/naming.png"
+  }
+}

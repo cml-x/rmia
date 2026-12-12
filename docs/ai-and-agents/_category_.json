@@ -1,0 +1,17 @@
+{
+  "label": "AI and Agents",
+  "position": 8,
+  "link": {
+    "type": "generated-index",
+    "slug": "/ai-and-agents",
+    "description": "The model applied to AI agents and model inference: where an agent fits, how each principle reads, and the patterns that keep agents behind entries and contracts.",
+    "keywords": [
+      "AI agents",
+      "agentic integration",
+      "integration architecture",
+      "tool access for agents",
+      "LLM in integration"
+    ],
+    "image": "/img/previews/ai-and-agents.png"
+  }
+}

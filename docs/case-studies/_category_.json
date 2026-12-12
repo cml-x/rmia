@@ -1,0 +1,16 @@
+{
+  "label": "Case Studies",
+  "position": 6,
+  "link": {
+    "type": "generated-index",
+    "slug": "/case-studies",
+    "description": "The model applied to real situations, step by step, with the design points and the governance applied.",
+    "keywords": [
+      "integration case study",
+      "ERP integration",
+      "EDI integration",
+      "integration architecture"
+    ],
+    "image": "/img/previews/case-studies.png"
+  }
+}
