@@ -1,6 +1,6 @@
 # RMIA
 
-RMIA (Reference Model for Integration Architecture) is an open model, published at `rmia.camelx.io`. It describes three roles (entry, business flow, connector) and an event bus, twenty-nine principles in six families, generic integration patterns, case studies and field notes. The model names no product; a separate section shows one way to realize it.
+RMIA (Reference Model for Integration Architecture) is an open model, published at `model.rmia.io`. It describes three roles (entry, business flow, connector) and an event bus, twenty-nine principles in six families, generic integration patterns, case studies and field notes. The model names no product; a separate section shows one way to realize it.
 
 ## Layout of the repository
 
@@ -16,7 +16,7 @@ RMIA (Reference Model for Integration Architecture) is an open model, published 
 | `docs/contributing/` | How to propose a change, writing and diagram style |
 | `diagrams/` | Sources of the diagrams: `build-diagrams.py` writes the `.drawio` files |
 | `static/img/diagrams/` | Diagrams exported as `.drawio.png`, which draw.io can open and edit |
-| `static/img/illustrations/` | Line drawings with Yam, the Camel X mascot |
+| `static/img/illustrations/` | Line drawings with Yam, the RMIA Platform mascot |
 
 A page that is planned and not written yet carries an "Outline" note with what it covers and its source.
 
@@ -138,4 +138,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-Text, diagrams and illustrations are published under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Yam and the Camel X name and logo are trademarks of Camel eXchange and are not covered by that license.
+Text, diagrams and illustrations are published under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Yam and the RMIA Platform name and logo are trademarks of Camel eXchange LLC and are not covered by that license.

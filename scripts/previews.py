@@ -108,10 +108,10 @@ p{{font-size:28px;line-height:1.35;color:#525252;margin:24px 0 0;max-width:{widt
 .art svg,.art img{{width:100%;height:100%}}
 .foot{{position:absolute;left:72px;right:72px;bottom:48px;border-top:2px solid {ink};padding-top:18px;font-size:22px;display:flex;justify-content:space-between}}
 </style></head><body><div class="page">
-<div class="brand"><img src="{logo}" alt=""><span>RMIA</span></div>
+<div class="brand"><img src="{logo}" alt=""><span>Reference Model for Integration Architecture</span></div>
 <div class="rule"></div><h1>{title}</h1><p>{subtitle}</p>
 <div class="art">{art}</div>
-<div class="foot"><span>rmia.camelx.io</span><span>Open model · CC BY 4.0</span></div>
+<div class="foot"><span>model.rmia.io</span><span>Open model · CC BY 4.0</span></div>
 </div></body></html>"""
 
 OUT.mkdir(parents=True, exist_ok=True)

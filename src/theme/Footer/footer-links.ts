@@ -13,10 +13,11 @@ export interface FooterSites {
   www: string;
   blog: string;
   docs: string;
+  legal: string;
   app: string;
 }
 
-export const FOOTER_TAGLINE = 'Camel eXchange. The open control plane for integration.';
+export const FOOTER_TAGLINE = 'RMIA, the Reference Model for Integration Architecture. RMIA Platform implements it.';
 
 export const FOOTER_NOTICE =
   'RMIA is published under CC BY 4.0 and depends on no product. Apache Camel is a trademark of the Apache Software Foundation. Other marks belong to their owners.';
@@ -36,7 +37,7 @@ export function footerColumns({www, app, docs, blog}: FooterSites): FooterColumn
       ],
     },
     {
-      title: 'Camel X',
+      title: 'RMIA Platform',
       links: [
         {label: 'Platform', href: site('/platform')},
         {label: 'Documentation', href: docs},
@@ -57,10 +58,10 @@ export function footerColumns({www, app, docs, blog}: FooterSites): FooterColumn
   ];
 }
 
-export function footerLegalLinks({www}: FooterSites): FooterLink[] {
+export function footerLegalLinks({legal}: FooterSites): FooterLink[] {
   return [
-    {label: 'Privacy', href: `${www}/privacy`},
-    {label: 'Terms', href: `${www}/terms`},
-    {label: 'Legal', href: `${www}/legal`},
+    {label: 'Privacy', href: `${legal}/privacy-policy`},
+    {label: 'Terms', href: `${legal}/terms-of-service`},
+    {label: 'Legal', href: `${legal}/legal-notice`},
   ];
 }

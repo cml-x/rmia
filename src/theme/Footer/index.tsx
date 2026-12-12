@@ -43,7 +43,7 @@ export default function Footer(): React.JSX.Element {
         </div>
         <div className={styles.base}>
           <span>
-            &copy; {new Date().getFullYear()} Camel X. {FOOTER_NOTICE}
+            &copy; {new Date().getFullYear()} Camel eXchange LLC. {FOOTER_NOTICE}
           </span>
           <span className={styles.legal}>
             {footerLegalLinks(sites).map(link => (

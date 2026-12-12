@@ -65,7 +65,7 @@ Maintainers at Camel eXchange merge the changes. A change to the level of a prin
 
 ## License of contributions
 
-By contributing, you agree that your contribution is published under CC BY 4.0, like the rest of the content. The Camel X and Yam marks are not covered by that license.
+By contributing, you agree that your contribution is published under CC BY 4.0, like the rest of the content. The RMIA Platform and Yam marks are not covered by that license.
 
 ## See also
 

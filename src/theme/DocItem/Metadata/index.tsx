@@ -15,7 +15,7 @@ export default function MetadataWrapper(props: Props): JSX.Element {
   const {siteConfig} = useDocusaurusContext();
   const site = siteConfig.url.replace(/\/$/, '');
   const image = (frontMatter as {image?: string}).image;
-  const publisher = {'@type': 'Organization', name: 'Camel eXchange', url: 'https://camelx.io'};
+  const publisher = {'@type': 'Organization', name: 'Camel eXchange LLC', url: 'https://www.rmia.io'};
   const article = {
     '@context': 'https://schema.org',
     '@type': 'TechArticle',

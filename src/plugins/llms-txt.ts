@@ -85,7 +85,7 @@ export default function llmsTxt(context: LoadContext): Plugin {
         ...sections,
         '## Optional',
         '',
-        '- [Camel X Platform](https://camelx.io/llms.txt): a platform that runs integrations built on this model.',
+        '- [RMIA Platform](https://www.rmia.io/llms.txt): the platform that implements this model and runs the integrations built on it.',
         '',
       ].join('\n');
       await writeFile(join(outDir, 'llms.txt'), index, 'utf8');

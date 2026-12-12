@@ -7,9 +7,10 @@ const REPOSITORY = 'https://github.com/cml-x/rmia';
 const siteUrl = (value: string | undefined, fallback: string) => (value ?? fallback).replace(/\/$/, '');
 
 const sites = {
-  www: siteUrl(process.env.PUBLIC_WWW_URL, 'https://camelx.io'),
-  blog: siteUrl(process.env.PUBLIC_BLOG_URL, 'https://blog.camelx.io'),
-  docs: siteUrl(process.env.PUBLIC_DOCS_URL, 'https://docs.camelx.io'),
+  www: siteUrl(process.env.PUBLIC_WWW_URL, 'https://www.rmia.io'),
+  blog: siteUrl(process.env.PUBLIC_BLOG_URL, 'https://blog.rmia.io'),
+  docs: siteUrl(process.env.PUBLIC_DOCS_URL, 'https://docs.rmia.io'),
+  legal: siteUrl(process.env.PUBLIC_LEGAL_URL, 'https://legal.rmia.io'),
   app: siteUrl(process.env.PUBLIC_APP_URL, 'https://platform.camelx.io'),
 };
 
@@ -27,7 +28,7 @@ const config: Config = {
     v4: true,
   },
 
-  url: 'https://rmia.camelx.io',
+  url: 'https://model.rmia.io',
   baseUrl: '/',
   trailingSlash: true,
 
@@ -45,12 +46,12 @@ const config: Config = {
     {tagName: 'script', attributes: {type: 'application/ld+json'}, innerHTML: JSON.stringify({
       '@context': 'https://schema.org',
       '@graph': [
-        {'@type': 'WebSite', '@id': 'https://rmia.camelx.io/#site', name: 'RMIA', url: 'https://rmia.camelx.io/',
+        {'@type': 'WebSite', '@id': 'https://model.rmia.io/#site', name: 'RMIA', url: 'https://model.rmia.io/',
           description: 'The open reference model for integration architecture: roles, principles, patterns, case studies and a reference implementation.',
           inLanguage: 'en', license: 'https://creativecommons.org/licenses/by/4.0/',
-          publisher: {'@id': 'https://camelx.io/#organization'}},
-        {'@type': 'Organization', '@id': 'https://camelx.io/#organization', name: 'Camel eXchange', url: 'https://camelx.io',
-          logo: 'https://rmia.camelx.io/icon-192.png'},
+          publisher: {'@id': 'https://www.rmia.io/#organization'}},
+        {'@type': 'Organization', '@id': 'https://www.rmia.io/#organization', name: 'Camel eXchange LLC', url: 'https://www.rmia.io',
+          logo: 'https://model.rmia.io/icon-192.png'},
       ],
     })},
     {tagName: 'link', attributes: {rel: 'icon', href: '/favicon.ico', sizes: '48x48'}},

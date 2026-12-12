@@ -3,7 +3,7 @@ User-agent: *
 Allow: /
 Disallow: /search/
 
-Sitemap: https://rmia.camelx.io/sitemap.xml
+Sitemap: https://model.rmia.io/sitemap.xml
 
-# Index for AI agents: https://rmia.camelx.io/llms.txt
-# The whole model in Markdown: https://rmia.camelx.io/llms-full.txt
+# Index for AI agents: https://model.rmia.io/llms.txt
+# The whole model in Markdown: https://model.rmia.io/llms-full.txt
