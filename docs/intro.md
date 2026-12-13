@@ -5,19 +5,41 @@ slug: /
 description: "RMIA is an open reference model for integration architecture, with roles, 29 principles, patterns, case studies and a reference implementation, under CC BY 4.0."
 keywords: ["integration architecture", "reference model", "enterprise integration", "integration principles", "integration patterns"]
 image: /img/previews/home.png
+hide_table_of_contents: true
 ---
 
 RMIA, the Reference Model for Integration Architecture, is an open model. It defines how heterogeneous systems exchange data and trigger processing in a way that stays readable, can evolve, and can be governed. The model sets roles, directions of circulation and responsibilities, and prescribes no product.
 
 ![Yam carries a message through an entry, a business flow and a connector, to a system](/img/illustrations/crossing-the-roles.svg)
 
-## The problem it treats
+## Where to start
+
+<div className="start-gallery">
+
+- [Understand the model](/model/layered-overview/)
+  What each role of the model does, and why synchronous calls go in one direction only.
+- [Apply the principles](/principles/)
+  Twenty-nine rules in six families, each with its usual violation and the way to verify it.
+- [Review a chain before production](/model/conformance-checklist/)
+  Seventeen checks to run on a chain, each with the evidence to ask for.
+- [Reuse a pattern](/patterns/)
+  Requests, events, files, schedules, waits and partners, each solved once with its forces.
+- [Follow a real case](/case-studies/)
+  Eight situations worked through step by step, from EDI orders to replacing the ERP.
+- [Name what you build](/naming/naming-rules/)
+  Seven naming rules, then their use for Kafka, REST, EDI, SAP, queues and files.
+- [Build it with open source](/reference-implementation/)
+  One realization with Apache Camel, Apache Kafka, Kubernetes, a service mesh and an API gateway.
+- [Place AI agents](/ai-and-agents/where-ai-agents-fit/)
+  Where an agent sits in the model, and why it reaches systems through an entry like any other caller.
+
+</div>
+
+## How the model divides the work
 
 ![Three roles and one transport](/img/diagrams/150-roles-and-transport.drawio.png)
 
-Without rules, each new need creates a direct link between two systems. The number of links grows faster than the number of systems, proprietary formats spread, the core systems are called from everywhere, and no one can say who depends on what.
-
-The model answers with three roles and one transport:
+Without rules, each new need creates a direct link between two systems, and soon no one can say who depends on what. The model answers with three roles and one transport.
 
 | Role | What it does | What it protects |
 |---|---|---|
@@ -26,40 +48,4 @@ The model answers with three roles and one transport:
 | **Connector** | Gives access to a coherent set of objects of a system, translates to and from its format, and publishes its changes. It makes no business decision. | A system |
 | **Event bus** | Durable, asynchronous transport between those who publish and those who subscribe. | The availability of each domain from the others |
 
-## Assumptions
-
-The model is designed for a context where four conditions hold. Where one is missing, its cost may exceed its benefit (see [Limits, trade-offs and open questions](/model/limits-and-open-questions)).
-
-1. Several heterogeneous systems, some of which are core systems to protect.
-2. Several teams that develop flows independently.
-3. A long life for the flows, during which systems and partners will change.
-4. A need to trace who depends on what, and who has access to what.
-
-## How the site is organized
-
-![From the normative model to experience](/img/diagrams/151-how-the-site-is-organized.drawio.png)
-
-| Section | Content | Status |
-|---|---|---|
-| [The model](/model) | Scope, vocabulary, roles, component boundaries, lifecycle, limits, conformance checklist | Normative |
-| [Principles](/principles) | Twenty-nine principles in six families, each with an identifier, a level, a rationale, its usual violation and its verification | Normative |
-| [Integration patterns](/patterns) | Generic patterns that combine the principles | Guidance |
-| [Case studies](/case-studies) | The model applied to real situations, step by step | Examples |
-| [Reference implementation](/reference-implementation) | One way to realize the model with Apache Camel, Apache Kafka and Kubernetes | Example, replaceable |
-| [Field notes](/field-notes) | Lessons from applying the model | Experience |
-
-## Normative terms
-
-![What follows when a principle is not followed](/img/diagrams/152-normative-terms.drawio.png)
-
-| Term | Meaning |
-|---|---|
-| **must** | Mandatory. An exception requires a written, dated derogation approved by the design authority. |
-| **should** | Default behavior. Departing from it requires a justification documented in the catalog. |
-| **may** | Left to the team. |
-
-Each principle has a stable identifier (A1, C2) so that it can be cited, criticized and changed without ambiguity.
-
-## An open model
-
-RMIA is published under CC BY 4.0 and maintained in the open. A principle is revised when real cases show that respecting it costs more than it protects, or that it is regularly bypassed by derogation. To propose a change, a pattern, a case study or a field note, see [Contributing](/contributing).
+The conditions under which the model pays off, and the meaning of must, should and may, are set out in [Scope, assumptions and normative terms](/model/scope-and-assumptions/). RMIA is published under CC BY 4.0 and maintained in the open; to propose a change, a pattern, a case study or a field note, see [Contributing](/contributing/).

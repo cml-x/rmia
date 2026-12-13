@@ -448,3 +448,59 @@ h1,
   display: block;
   cursor: zoom-in;
 }
+
+/* Home page: the links to start from, one card each, the whole card clickable */
+.start-gallery ul {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .start-gallery ul {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.start-gallery li {
+  position: relative;
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-left: 3px solid var(--ifm-color-primary);
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.start-gallery li:hover {
+  border-color: var(--ifm-color-primary);
+  background-color: var(--ifm-color-emphasis-100);
+}
+
+.start-gallery li a {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--ifm-font-color-base);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.start-gallery li a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.start-gallery li a:hover {
+  text-decoration: none;
+}
+
+.start-gallery li a:focus-visible::after {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: -2px;
+}
