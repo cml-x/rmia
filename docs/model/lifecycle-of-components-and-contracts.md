@@ -6,11 +6,11 @@ keywords: ["integration architecture", "layered integration model", "entries", "
 image: /img/previews/model.png
 ---
 
-Inside, a component may change as often as its team likes. What the organization governs is its contract. Every entry, business flow and connector is therefore run as a product: it has an owner, a contract, a list of consumers, a backlog of requests and a service level.
+Inside, a component may change as often as its team likes. What the organization governs is its contract. Every entry, business flow and connector is therefore run as a product, with an owner, a contract, a list of consumers, a backlog of requests and a service level.
 
 What follows tracks one component and its contract from proposal to retirement. Along the way come the states of a contract version, the classification of changes (is removing a field ever harmless?), the coexistence of two versions, and the proof that nothing regressed.
 
-![The life of a contract: proposed, validated, published, then minor versions for compatible changes, a new major version beside the old one for a breaking change, deprecation with measured use, and retirement](/img/diagrams/05-contract-lifecycle.drawio.png)
+![A contract is proposed, validated and published, then lives through minor versions for compatible changes, a new major version beside the old one for a breaking change, deprecation with measured use, and retirement](/img/diagrams/05-contract-lifecycle.drawio.png)
 
 ## A component managed as a product
 
@@ -34,7 +34,7 @@ What follows tracks one component and its contract from proposal to retirement. 
 4. **Evolve.** According to the table below.
 5. **Retire.** A component or a version with no traffic observed over a defined period is retired, together with its accesses and its triggers ([F4](/principles/f-governance)).
 
-Every step leaves evidence in the catalog. In the proposal: the owner, the role, the triggers with their windows, the dependencies on other contracts. During validation, the automatic checks write down their verdict (declared calls follow the direction of [C1](/principles/c-circulation), each format has one translator, each stream one producer, each trigger an absence alert). Publication makes the version and its schemas visible to every team that may need them.
+Every step leaves evidence in the catalog. The proposal gives the owner, the role, the triggers with their windows and the dependencies on other contracts. During validation, the automatic checks write down their verdict (declared calls follow the direction of [C1](/principles/c-circulation), each format has one translator, each stream one producer, each trigger an absence alert). Publication makes the version and its schemas visible to every team that may need them.
 
 Retirement erases nothing. The component stays listed with its status and its date, and its name is never handed to something else.
 
@@ -59,8 +59,8 @@ Minor versions skip this sequence. Since no consumer can notice a compatible cha
 
 | Situation | Handling | Effect on consumers |
 |---|---|---|
-| A compatible addition: a new operation, a new event, an optional field | A minor version | None |
-| An incompatible change: a field removed or renamed, a changed meaning | A new major version, announced coexistence, the old one retired once its use has died out ([B3](/principles/b-contracts-and-data)) | They migrate at their own pace, within the announced period |
+| A compatible addition, such as a new operation, a new event or an optional field | A minor version | None |
+| An incompatible change, such as a field removed or renamed, or a changed meaning | A new major version, announced coexistence, the old one retired once its use has died out ([B3](/principles/b-contracts-and-data)) | They migrate at their own pace, within the announced period |
 | An internal change of the system (an ERP upgrade) or of the format of a partner | Only the adapter concerned changes; the contract does not | None, as the contract tests prove |
 | A new request from a consumer | A request to the owner, who accepts it, refuses it or points to an existing element | Depends on the decision |
 | A new access to an existing contract | The access is declared and approved by the owner ([A4](/principles/a-separation-of-responsibilities)) | None for the other consumers |
@@ -69,7 +69,7 @@ Minor versions skip this sequence. Since no consumer can notice a compatible cha
 
 ![A change is compatible when no existing consumer can notice it](/img/diagrams/190-classifying-a-change.drawio.png)
 
-Compatibility has one test: can an existing consumer notice the change? Most cases are mechanical, and the schema registry checks them each time a schema is published.
+Compatibility has one test, whether an existing consumer can notice the change. Most cases are mechanical, and the schema registry checks them each time a schema is published.
 
 | Compatible | Breaking |
 |---|---|
@@ -78,9 +78,9 @@ Compatibility has one test: can an existing consumer notice the change? Most cas
 | Relaxing a constraint on input | Tightening a constraint on input |
 | Adding a value to a list that consumers are told to accept unknown values from | Adding a value to a closed list that consumers check |
 | Adding a field to an event | Changing the key of an event, which changes the order in which consumers read it |
-| | Changing the meaning of a field: an amount from net to gross, a date from local time to UTC |
+| | Changing the meaning of a field, for example an amount from net to gross or a date from local time to UTC |
 
-That last line slips past every automatic check, since the form stays identical. Until [Q9](/model/limits-and-open-questions) finds a better answer, treat a change of meaning as breaking: new major version.
+That last line slips past every automatic check, since the form stays identical. Until [Q9](/model/limits-and-open-questions) finds a better answer, treat a change of meaning as breaking, with a new major version.
 
 ## Two versions side by side
 
@@ -92,7 +92,7 @@ Who pays for a breaking change? The producer, who knows it best. During the anno
 |---|---|
 | Announcement | The new version is published with the date after which the old one may be retired, and every consumer of the old one is told |
 | Coexistence | Both versions are served. For events, the producer publishes on both streams, or a translation publishes the old form from the new one |
-| Measurement | Use is measured per version and per consumer: calls per operation version, reads per stream version. The owner knows at any time who is still on the old version |
+| Measurement | Use is measured per version and per consumer, as calls per operation version and reads per stream version. The owner knows at any time who is still on the old version |
 | Retirement | The old version is retired when its measured use is zero. Consumers outside the organization, whose use cannot always be measured, are given a date announced in advance |
 
 Two major versions side by side are enough in practice. When a third appears, some retirement has stalled; the owner should find out why.

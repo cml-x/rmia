@@ -62,7 +62,7 @@ Order files (EDI ORDERS messages) land on a file server several times a day, the
 
 **Responding.** Accepted and refused lines are gathered by the flow into one command for `cnx-distributor`. That connector builds the ORDRSP in the distributor's format and drops it on the distributor's server. Credentials are split the same way (the connector writes to the distributor, the entry reads from it).
 
-**Waiting.** Then comes a wait, recorded by the flow, for the acknowledgment of this response: two hours, with an action planned at expiry. When the acknowledgment file arrives, the entry translates it and the flow closes the wait.
+**Waiting.** Then comes a wait of two hours, recorded by the flow, for the acknowledgment of this response, with an action planned at expiry. When the acknowledgment file arrives, the entry translates it and the flow closes the wait.
 
 ## Design decisions
 
@@ -86,7 +86,7 @@ Order files (EDI ORDERS messages) land on a file server several times a day, the
 | A line names an unknown item | The line is refused in the ORDRSP; the other lines become orders | Sales administration, in the batch report |
 | The ERP refuses an order | The order is refused in the response with its reason | Sales administration |
 | The file server of the distributor is unreachable | The connector retries, then reports the error; the response waits in the error queue | Owner of the distributor connector |
-| No acknowledgment within 2 hours | The wait expires: alert and a new sending planned | Sales administration |
+| No acknowledgment within 2 hours | The wait expires, which raises an alert and plans a new sending | Sales administration |
 
 ![A response that is never acknowledged is noticed after two hours](/img/diagrams/300-edi-lost-acknowledgment.drawio.png)
 
@@ -96,7 +96,7 @@ Order files (EDI ORDERS messages) land on a file server several times a day, the
 - An absence alert goes to the business owner, sales administration, if no file has arrived at 10 a.m. ([D3](/principles/d-triggering)).
 - The incoming credentials are readable by `edi-gateway` only, the outgoing ones by `cnx-distributor` only.
 - Opening the network path toward the server of the distributor is decided by the design authority and carried out by the platform team.
-- An acknowledgment not received within 2 hours raises an alert and plans a new sending: the wait has an owner and a deadline ([E5](/principles/e-reliability)).
+- An acknowledgment not received within 2 hours raises an alert and plans a new sending, because the wait has an owner and a deadline ([E5](/principles/e-reliability)).
 
 ![Who holds what in the exchange with the distributor](/img/diagrams/301-edi-governance.drawio.png)
 

@@ -71,7 +71,7 @@ d.edge("c1", "dlq", "if it fails", via=[(150, 404), (150, 470)], color=RED, dash
 d.write()
 
 # 18: one partner, two components: an entry for what it sends, a connector for what it receives
-d = Diagram("18-partner-in-and-out", "A partner that sends and receives: an entry and a connector", 1320, 520)
+d = Diagram("18-partner-in-and-out", "A partner that sends and receives, behind an entry and a connector", 1320, 520)
 d.box("partner", "<b>Distributor</b><br>external partner", 40, 90, 200, 370, "ext")
 d.box("entry", "<b>edi-gateway</b><br>reads, validates, translates<br>read account, entry only", 420, 100, 280, 80)
 d.box("conn", "<b>cnx-distributor</b><br>builds and drops responses<br>write account, connector only", 420, 370, 280, 80)
@@ -96,7 +96,7 @@ d.box("c1", "<b>cnx-erp-sales</b><br>orders, customers", 330, 90, 240, 56)
 d.box("c2", "<b>cnx-erp-stock</b><br>stock, items", 330, 170, 240, 56)
 d.box("c3", "<b>cnx-erp-finance</b><br>invoices", 330, 250, 240, 56)
 d.box("locks", "<b>Independent locks</b><br>1 outgoing traffic closed<br>2 system visible to its connectors<br>3 one named path out<br>"
-      "4 locks protected from change<br>5 system closed: one source,<br>one account", 680, 80, 240, 236, "accent")
+      "4 locks protected from change<br>5 system closed to all but<br>one source, one account", 680, 80, 240, 236, "accent")
 d.box("erp", "<b>ERP</b><br>quotas per connector,<br>set by its owner", 1040, 130, 220, 140, "db")
 d.box("proof", "<b>Proof</b> · a scheduled test calls the ERP from another component and passes only if the call fails;"
       " observed traffic is compared with the declared accesses", 330, 440, 930, 56, "soft")

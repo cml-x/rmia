@@ -9,7 +9,7 @@ image: /img/previews/principles.png
 
 Messages arrive twice. Part of a batch is wrong, a system fails, an expected answer never comes. Six principles keep a distributed chain correct through all of that, and none of them prevents failure; they keep a failure contained and get it to the right person, who can recover without making things worse.
 
-![The path of a message that fails: retry at one level, error queue, alert, safe replay](/img/diagrams/129-e-family-overview.drawio.png)
+![The path of a message that fails, through retry at one level, error queue, alert and safe replay](/img/diagrams/129-e-family-overview.drawio.png)
 
 | Id | Principle | Level |
 |---|---|---|
@@ -56,7 +56,7 @@ At 3:40 a.m. a node restarts and the monthly closing stops. The on-call engineer
 
 ### How to verify
 
-- A full replay test of each flow before it goes to production: run the same input twice, compare the effects.
+- A full replay test of each flow before it goes to production, which runs the same input twice and compares the effects.
 - Each contract names its idempotency key.
 
 ## E2 · Partial failure is tolerated and visible
@@ -85,7 +85,7 @@ Among the 400 orders of a distributor's file, one is for a discontinued item, an
 
 ### Hard cases
 
-- Some batches must be all or nothing: a payment file whose total must match a bank statement. They are declared as such, and the reason is written in the contract.
+- Some batches must be all or nothing, such as a payment file whose total must match a bank statement. They are declared as such, and the reason is written in the contract.
 - An item can depend on another one in the same batch (an order and its lines). The unit of rejection is the smallest unit that makes sense on its own.
 - A batch where most items are rejected is itself an anomaly. Above a threshold, the report raises an alert even if each rejection has a reason.
 
@@ -166,11 +166,11 @@ An outage of five minutes lasts an hour.
 ### Hard cases
 
 - A business error and a technical error can look alike. "Customer blocked" returned by the ERP is a business answer, reported to the flow without retry; "connection reset" is technical, retried by the connector.
-- Compensation is not always possible: a parcel already shipped cannot be unshipped. The flow then decides what the process becomes (a return, a credit note), and that decision is part of its design ([compensation across the steps of a process](/patterns/compensation-across-steps)).
+- Compensation is not always possible, since a parcel already shipped cannot be unshipped. The flow then decides what the process becomes (a return, a credit note), and that decision is part of its design ([compensation across the steps of a process](/patterns/compensation-across-steps)).
 
 ### How to verify
 
-- The contract of each component describes its error policy: what it rejects, what it retries, what it reports.
+- The contract of each component describes its error policy, meaning what it rejects, what it retries and what it reports.
 - Retry settings exist in connectors only.
 
 ## E5 · A wait has an owner and a deadline
@@ -183,7 +183,7 @@ An outage of five minutes lasts an hour.
 
 ### Why
 
-Chains spend much of their time waiting: for a partner's acknowledgment, a date of effect, the result of a long extraction (`erp.extraction.ready`), an answer from another domain. Kept in memory, a wait vanishes at the next restart. Without a deadline it turns into a ghost process, never ending, unknown to anyone.
+Chains spend much of their time waiting for a partner's acknowledgment, a date of effect, the result of a long extraction (`erp.extraction.ready`) or an answer from another domain. Kept in memory, a wait vanishes at the next restart. Without a deadline it turns into a ghost process, never ending, unknown to anyone.
 
 Persisted with a deadline, a wait can be listed with its age and acted on, and when the deadline passes the planned action (alert, new attempt or cancellation) runs by itself. Nobody has to remember.
 
@@ -235,8 +235,8 @@ During a broker upgrade, one price event in 50,000 is lost. One store charges an
 
 ### Hard cases
 
-- Not every copy needs a reconciliation. Critical ones do: prices, stock, anything with a customer or legal impact. The level is should for that reason.
-- A reconciliation that finds gaps must say what to do with them: replay from the master, correct by hand, or investigate first.
+- Not every copy needs a reconciliation. Critical ones do, which covers prices, stock and anything with a customer or legal impact. The level is should for that reason.
+- A reconciliation that finds gaps must say what to do with them, whether to replay from the master, correct by hand, or investigate first.
 - Copies are behind by design. The reconciliation allows for the normal delay and reports only gaps older than it.
 
 ### How to verify

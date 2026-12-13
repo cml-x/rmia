@@ -6,15 +6,15 @@ keywords: ["integration patterns", "enterprise integration patterns", "event-dri
 image: /img/previews/patterns.png
 ---
 
-Something changes inside a system: a price is entered, an item is created, a customer moves. The connector of that system detects the change and publishes it as an event. It is the only component that watches the system, it publishes the complete state of what changed, and it never republishes a change it caused itself.
+Something changes inside a system, such as a price entered, an item created or a customer who moves. The connector of that system detects the change and publishes it as an event. It is the only component that watches the system, it publishes the complete state of what changed, and it never republishes a change it caused itself.
 
-![Change capture at the connector: one reader, a resume point, an own-write filter and complete events](/img/diagrams/15-change-capture.drawio.png)
+![Change capture at the connector with one reader, a resume point, an own-write filter and complete events](/img/diagrams/15-change-capture.drawio.png)
 
 ## Context
 
-![Without the pattern: a change inside the system reaches no one](/img/diagrams/255-change-capture-context.drawio.png)
+![Without the pattern, a change inside the system reaches no one](/img/diagrams/255-change-capture-context.drawio.png)
 
-A naive layered model has connectors that only answer calls. Yet a large share of what happens in an organization starts inside a system: a buyer enters a price in the ERP, a warehouse operator corrects a stock level in the WMS, a customer service agent changes an address in the CRM. Nobody calls an integration component when this happens. Someone has to notice it.
+A naive layered model has connectors that only answer calls. Yet a large share of what happens in an organization starts inside a system. A buyer enters a price in the ERP, a warehouse operator corrects a stock level in the WMS, a customer service agent changes an address in the CRM. Nobody calls an integration component when this happens. Someone has to notice it.
 
 To produce events, a connector must also watch its system. It then becomes a trigger ([D1](/principles/d-triggering)), and that trigger needs an owner and rules like any other: one execution per change, an alert when it stops, a declaration in the catalog.
 
@@ -36,17 +36,17 @@ To produce events, a connector must also watch its system. It then becomes a tri
 5. An absence alert fires when no change has been detected over a period during which there always are some.
 6. The trigger is declared in the catalog with its owner, its source (change log or polling and its interval) and the topics it feeds.
 
-When a hosted service pushes notifications instead of being watched, receiving them also belongs to its connector: see Q7 in [Limits, trade-offs and open questions](/model/limits-and-open-questions).
+When a hosted service pushes notifications instead of being watched, receiving them also belongs to its connector (see Q7 in [Limits, trade-offs and open questions](/model/limits-and-open-questions)).
 
 ## Walking through it
 
-![10:02, a person changes item 4711: detected, checked, published once](/img/diagrams/256-change-capture-sequence.drawio.png)
+![At 10:02 a person changes item 4711, and the change is detected, checked and published once](/img/diagrams/256-change-capture-sequence.drawio.png)
 
 A buyer changes the description of item 4711 in the ERP at 10:02.
 
 1. The ERP writes the change to its tables and, if it keeps one, to its change log.
 2. The change reader of `cnx-erp`, the only active instance, reads the entry at 10:02:03. Its resume point still points to the previous change.
-3. The own-write filter looks for a chain identifier written by `cnx-erp` on this row. There is none: the change came from a person, so it passes.
+3. The own-write filter looks for a chain identifier written by `cnx-erp` on this row. There is none. The change came from a person, so it passes.
 4. The translation reads the complete item (description, unit, family, status) and builds the item in the published language of the catalog domain.
 5. The connector publishes the item on `erp.item.changed`, keyed by `4711`. Once the bus has acknowledged it, the resume point moves past the change.
 6. `catalog-flow` and `pricing-flow` each update their local copy of the item. Neither of them calls the ERP.
@@ -66,11 +66,11 @@ At 10:05, `sales-flow` asks `cnx-erp` to create an order. The ERP updates the re
 | Notifications from the system | The system calls the connector when something changes (webhooks, a vendor event API) | No polling; close to real time | The connector must still check completeness, since notifications can be lost; see Q7 |
 | Outbox written by the system | The application writes the event in a table in the same transaction as the change | No change is published that was not committed, and none is lost | Only possible when the system's code can be modified |
 
-Polling is often the only possible variant with a packaged ERP. Its interval is a technical frequency, decided by the connector, and the business never depends on it: a price that must apply at midnight is a wait in the business flow ([wait with an owner and a deadline](/patterns/wait-with-a-deadline)), whatever the interval of polling.
+Polling is often the only possible variant with a packaged ERP. Its interval is a technical frequency, decided by the connector, and the business never depends on it. A price that must apply at midnight is a wait in the business flow ([wait with an owner and a deadline](/patterns/wait-with-a-deadline)), whatever the interval of polling.
 
 ## Failure modes
 
-![A restart in the middle of a batch: read again, published again, ignored by consumers](/img/diagrams/259-change-capture-restart.drawio.png)
+![After a restart in the middle of a batch, changes are read again, published again and ignored by consumers](/img/diagrams/259-change-capture-restart.drawio.png)
 
 | What fails | What the pattern does | What a reviewer checks |
 |---|---|---|
@@ -79,7 +79,7 @@ Polling is often the only possible variant with a packaged ERP. Its interval is 
 | The change log is purged before it is read | The gap is detected and a full reconciliation runs | Log retention longer than the longest expected outage; alert on a resume point older than the log |
 | The connector republishes its own write | The own-write filter drops it | Writes carry the chain identifier; a test writes through the connector and checks that nothing is published |
 | Detection stops without error | The absence alert fires | Absence window declared with the trigger ([D3](/principles/d-triggering)) |
-| The event carries only the identifier | Not allowed: events carry the complete state | Contract of the topic reviewed against [C3](/principles/c-circulation) |
+| The event carries only the identifier | Not allowed, since events carry the complete state | Contract of the topic reviewed against [C3](/principles/c-circulation) |
 
 ## Principles applied
 
@@ -95,7 +95,7 @@ Polling is often the only possible variant with a packaged ERP. Its interval is 
 
 ## Consequences
 
-Business flows learn about changes without calling the system, and the load on the system no longer grows with the number of consumers. The connector carries the technical knowledge of the system, its change log or its tables, and that knowledge stays in one place when the system is upgraded or replaced: a new ERP version changes the reader, and the topic does not change.
+Business flows learn about changes without calling the system, and the load on the system no longer grows with the number of consumers. The connector carries the technical knowledge of the system, its change log or its tables, and that knowledge stays in one place when the system is upgraded or replaced. A new ERP version changes the reader, and the topic does not change.
 
 The costs are real. Log-based capture needs privileges on the database that its owner may be reluctant to grant, and it ties the connector to the version of the database. Polling adds load on the system and loses intermediate states. Building the complete state may need extra reads, which the connector must keep within the quota of the system. Consumers see the change after a delay, which is acceptable for reference data and is discussed in Q2 of [Limits, trade-offs and open questions](/model/limits-and-open-questions) for the cases where it is not.
 

@@ -4,7 +4,7 @@
   "link": {
     "type": "generated-index",
     "slug": "/model",
-    "description": "The normative part: scope, vocabulary, roles and the rules that divide components. It names no technology.",
+    "description": "The normative part of the model, with its scope, its vocabulary, its roles and the rules that divide components. It names no technology.",
     "keywords": [
       "integration architecture",
       "layered integration model",

@@ -20,7 +20,7 @@ Standards that depend on discipline erode within a year. This foundation puts th
 
 ## Concepts
 
-Three ideas sit underneath. With a canonical format per domain, each system's format is translated once, into the published language, instead of into every other system's format ([B2](/principles/b-contracts-and-data)). Teams share contracts, in the form of schemas, and avoid a large shared library, whose every release would tie their delivery cycles together ([B1](/principles/b-contracts-and-data)). And the golden path: whatever the standard way of doing something is, it should also be the shortest one.
+Three ideas sit underneath. With a canonical format per domain, each system's format is translated once, into the published language, instead of into every other system's format ([B2](/principles/b-contracts-and-data)). Teams share contracts, in the form of schemas, and avoid a large shared library, whose every release would tie their delivery cycles together ([B1](/principles/b-contracts-and-data)). And the golden path means that whatever the standard way of doing something is, it should also be the shortest one.
 
 ## The starter
 
@@ -68,7 +68,7 @@ foundation/
   starter/          errors, correlation, metrics
 ```
 
-Open the repository and the model is visible: `connectors/`, `flows/` and `entries/` say each component's role, and the directory name says its system, domain or channel. Every directory has an owner who approves its changes. Because the access policies of a component sit in its own directory, asking for access to `cnx-erp` means opening a pull request that the ERP team reviews.
+Open the repository and the model is visible. `connectors/`, `flows/` and `entries/` say each component's role, and the directory name says its system, domain or channel. Every directory has an owner who approves its changes. Because the access policies of a component sit in its own directory, asking for access to `cnx-erp` means opening a pull request that the ERP team reviews.
 
 ![The repository follows the roles of the model](/img/diagrams/408-foundation-repository-layout.drawio.png)
 

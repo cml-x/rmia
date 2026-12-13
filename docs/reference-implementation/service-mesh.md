@@ -1,18 +1,18 @@
 ---
 title: Service Mesh for East-West Traffic
 sidebar_position: 5
-description: "East-west traffic governed with Istio: mutual TLS, deny by default, authorization per operation and controlled egress, with YAML examples."
+description: "East-west traffic governed with Istio through mutual TLS, deny by default, authorization per operation and controlled egress, with YAML examples."
 keywords: ["Apache Camel", "Apache Kafka", "Kubernetes", "service mesh", "API gateway", "GitOps"]
 image: /img/previews/reference-implementation.png
 ---
 
 Inside the cluster, services call each other; some of them also call systems outside it, such as the ERP. The service mesh governs both kinds of traffic. Every call carries an identity, travels encrypted and needs an explicit authorization. Since the network itself enforces these rules, no team has to remember them. The reference implementation uses Istio.
 
-![Service mesh: every call identified and allowed explicitly](/img/diagrams/33-service-mesh.drawio.png)
+![In the service mesh, every call is identified and allowed explicitly](/img/diagrams/33-service-mesh.drawio.png)
 
 ## Concepts
 
-East-west traffic is what flows between internal services; north-south traffic enters through the [API gateway](/reference-implementation/api-gateway). A mesh handles the former with a proxy, the sidecar, running next to each service and applying the rules without any change to the application code. Its stance is zero trust. Being inside the cluster earns a call nothing, and each call proves who it is. That proof is the workload identity: a namespace and a service account (`sales-flows` and `sales-flow`, say), carried by a mutual TLS certificate.
+East-west traffic is what flows between internal services; north-south traffic enters through the [API gateway](/reference-implementation/api-gateway). A mesh handles the former with a proxy, the sidecar, running next to each service and applying the rules without any change to the application code. Its stance is zero trust. Being inside the cluster earns a call nothing, and each call proves who it is. That proof is the workload identity, made of a namespace and a service account (`sales-flows` and `sales-flow`, say), carried by a mutual TLS certificate.
 
 ![Each call proves the identity of its workload](/img/diagrams/378-mesh-workload-identity.drawio.png)
 
@@ -20,7 +20,7 @@ East-west traffic is what flows between internal services; north-south traffic e
 
 | Resource | Role |
 |---|---|
-| `PeerAuthentication` | Enforces mutual TLS in `STRICT` mode: every call is encrypted and identified |
+| `PeerAuthentication` | Enforces mutual TLS in `STRICT` mode, so every call is encrypted and identified |
 | `AuthorizationPolicy` | Declares who may call whom. It lives in the namespace of the service that is called |
 | `ServiceEntry` | Declares an external destination, such as the ERP. `exportTo` limits the namespaces that see it |
 | `Gateway` and `VirtualService` | Route outgoing traffic to the egress gateway |
@@ -30,7 +30,7 @@ East-west traffic is what flows between internal services; north-south traffic e
 
 - Mutual TLS in `STRICT` mode across the whole mesh.
 - An empty policy (`spec: {}`) in each namespace denies everything by default. Only declared accesses are open.
-- `outboundTrafficPolicy: REGISTRY_ONLY`: only declared external destinations can be reached.
+- With `outboundTrafficPolicy: REGISTRY_ONLY`, only declared external destinations can be reached.
 - The `AuthorizationPolicy` lives in the repository of the service that is called. Every access request becomes a pull request approved by its owner ([A4](/principles/a-separation-of-responsibilities)).
 - Only the platform team creates `ServiceEntry` resources and configures the egress gateway.
 
@@ -104,19 +104,19 @@ spec:
 
 These figures are examples (50 pending requests, ejection after 5 errors) and have to be calibrated on what the ERP really absorbs. Along a chain of calls, delays shrink from the entry to the connector. The inner call then gives up first, and its error reaches a caller still able to handle it.
 
-![A slow system: pending calls bounded, failing instances set aside](/img/diagrams/381-mesh-slow-system.drawio.png)
+![With a slow system, pending calls are bounded, failing instances set aside](/img/diagrams/381-mesh-slow-system.drawio.png)
 
 ## Leaving the cluster
 
 Outside the cluster runs the ERP, and only its connector may reach it. Three mesh mechanisms see to that:
 
 1. `REGISTRY_ONLY` makes every undeclared destination unreachable.
-2. The `ServiceEntry` of the ERP is exported to the `system-erp` namespace only: for every other namespace, the ERP does not exist.
+2. The `ServiceEntry` of the ERP is exported to the `system-erp` namespace only, so for every other namespace the ERP does not exist.
 3. The egress gateway lets out only the identity of the ERP connector, with a fixed address that the ERP's firewall accepts.
 
 These are three of the five locks described in [Kubernetes, GitOps and policies as code](/reference-implementation/kubernetes-gitops-and-policies).
 
-![Leaving the cluster: three mechanisms on the way to the ERP](/img/diagrams/382-mesh-egress.drawio.png)
+![Three mechanisms on the way out of the cluster to the ERP](/img/diagrams/382-mesh-egress.drawio.png)
 
 ## What the mesh shows
 

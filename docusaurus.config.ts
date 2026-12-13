@@ -21,7 +21,7 @@ const codeTheme = {
 
 const config: Config = {
   title: 'RMIA',
-  tagline: 'The open reference model for integration architecture: roles, principles, patterns, case studies and a reference implementation',
+  tagline: 'The open reference model for integration architecture, with its roles, principles, patterns, case studies and a reference implementation',
   favicon: 'favicon.svg',
 
   future: {
@@ -47,7 +47,7 @@ const config: Config = {
       '@context': 'https://schema.org',
       '@graph': [
         {'@type': 'WebSite', '@id': 'https://model.rmia.io/#site', name: 'RMIA', url: 'https://model.rmia.io/',
-          description: 'The open reference model for integration architecture: roles, principles, patterns, case studies and a reference implementation.',
+          description: 'The open reference model for integration architecture, with its roles, principles, patterns, case studies and a reference implementation.',
           inLanguage: 'en', license: 'https://creativecommons.org/licenses/by/4.0/',
           publisher: {'@id': 'https://www.rmia.io/#organization'}},
         {'@type': 'Organization', '@id': 'https://www.rmia.io/#organization', name: 'Camel eXchange LLC', url: 'https://www.rmia.io',

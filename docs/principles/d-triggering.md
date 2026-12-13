@@ -18,7 +18,7 @@ Four principles cover what starts a processing: who owns a trigger, where it is 
 | D3 | An absence is an event | must |
 | D4 | One execution per trigger | must |
 
-A processing starts for one of five reasons: an emitter sends something, a file is fetched from a partner, a date in the business calendar arrives, data changes in a system, or an event is published on the bus. Each of these has a natural owner and a pace, and each fails in its own way. The most dangerous failure is the quiet one: a trigger that does not come produces no error, and the chain it should have started simply does not run. The [blind spots of a naive layered model](/model/blind-spots-of-naive-layering) explain why this family exists.
+A processing starts for one of five reasons: an emitter sends something, a file is fetched from a partner, a date in the business calendar arrives, data changes in a system, or an event is published on the bus. Each of these has a natural owner and a pace, and each fails in its own way. The most dangerous failure is the quiet one, where a trigger that does not come produces no error and the chain it should have started simply does not run. The [blind spots of a naive layered model](/model/blind-spots-of-naive-layering) explain why this family exists.
 
 ## D1 · A trigger belongs to the role that carries the decision
 
@@ -30,7 +30,7 @@ A processing starts for one of five reasons: an emitter sends something, a file 
 |---|---|
 | A request, a message or a file sent by an emitter | The entry |
 | A file fetched from a partner at regular intervals | The entry |
-| A business calendar: closing, campaign, effective date | The business flow |
+| A business calendar, such as a closing, a campaign or an effective date | The business flow |
 | A change in a system | The connector of that system |
 | An event published on the bus | The business flow that subscribes to it |
 
@@ -57,7 +57,7 @@ The ERP connector holds the schedule of the monthly closing. Finance decides to 
 
 ![A schedule the business cares about is a business calendar; any other is a technical pace of acquisition](/img/diagrams/128-d1-calendar-or-pace.drawio.png)
 
-- Fetching a file on a schedule looks like a calendar, and it belongs to the entry anyway: the stimulus is the partner's file, and the schedule is only how often the entry looks.
+- Fetching a file on a schedule looks like a calendar, and it belongs to the entry anyway, because the stimulus is the partner's file, and the schedule is only how often the entry looks.
 - A hosted service that pushes notifications (webhooks) is a system the organization is a customer of. Its notifications are treated as data changes and belong to its connector. [Q7](/model/limits-and-open-questions) records the debate.
 - A flow that needs both a calendar and an event (activate prices at midnight, but only those entered by then) owns both triggers. They are declared separately.
 
@@ -68,7 +68,7 @@ The ERP connector holds the schedule of the monthly closing. Finance decides to 
 
 ## D2 · Every trigger is declared
 
-**Level: must.** Each trigger is declared outside the code: its type, its owner, its expected frequency or window, its time zone and its volume.
+**Level: must.** Each trigger is declared outside the code, with its type, its owner, its expected frequency or window, its time zone and its volume.
 
 ![The declaration of a trigger, read by the catalog and by the absence alert](/img/diagrams/125-d2-declared-trigger.drawio.png)
 
@@ -95,9 +95,9 @@ Two teams each schedule a heavy job against the ERP at 1 a.m., one for reporting
 
 ### Hard cases
 
-- Event triggers are declared too: the stream, the expected rate, and what a burst looks like.
+- Event triggers are declared too, with the stream, the expected rate, and what a burst looks like.
 - A trigger whose frequency depends on the business (orders arrive when customers buy) is declared with a range rather than a value.
-- Changing a declaration is a change like any other: versioned, approved by the owner, deployed with the code.
+- Changing a declaration is a change like any other, which is versioned, approved by the owner and deployed with the code.
 
 ### How to verify
 
@@ -114,7 +114,7 @@ Two teams each schedule a heavy job against the ERP at 1 a.m., one for reporting
 
 ### Why
 
-A chain that never starts produces no error. Logs are empty, queues are empty, dashboards are green. The only sign is the absence of what should have happened: the partner's file that did not arrive, the closing that did not start, the change capture that has been silent for a day during which there are always changes.
+A chain that never starts produces no error. Logs are empty, queues are empty, dashboards are green. The only sign is the absence of what should have happened, whether the partner's file that did not arrive, the closing that did not start, or the change capture that has been silent for a day during which there are always changes.
 
 An absence alert turns that silence into an event. It goes to the business owner, because the business owner is the one who knows what the absence means: a partner that forgot to send, a public holiday, or a broken chain.
 
@@ -133,7 +133,7 @@ A partner changes the address of its server and forgets to tell anyone. The entr
 
 ### Hard cases
 
-- Business calendars have exceptions: public holidays, closing days, seasonal peaks. The deadline follows the calendar the business uses, or the alert becomes noise and people ignore it.
+- Business calendars have exceptions such as public holidays, closing days and seasonal peaks. The deadline follows the calendar the business uses, or the alert becomes noise and people ignore it.
 - An event stream with irregular traffic needs a window wide enough to avoid false alerts and narrow enough to be useful.
 - An absence alert that fires every day is broken. It is either fixed or removed, never left to ring.
 
@@ -152,7 +152,7 @@ A partner changes the address of its server and forgets to tell anyone. The entr
 
 Components are scaled out for availability and load. A schedule that runs in each instance runs three times when three instances are deployed; a folder read by three instances is read three times. Scaling out must not change the functional result.
 
-Event triggers are protected by the bus, which delivers each event to one consumer of a group. Time and file triggers are not, and they need an explicit mechanism: a lock, a lease, an election, or a single scheduler outside the instances.
+Event triggers are protected by the bus, which delivers each event to one consumer of a group. Time and file triggers are not, and they need an explicit mechanism, which can be a lock, a lease, an election, or a single scheduler outside the instances.
 
 ### What it looks like
 
@@ -169,7 +169,7 @@ The billing flow is scaled to three instances to handle the load at the end of t
 ### Hard cases
 
 - A single execution is protected, never guaranteed absolutely. A lease can expire while the holder still runs. Idempotency ([E1](/principles/e-reliability)) is what makes a rare double execution harmless.
-- Some processing is meant to run in parallel: a batch split into parts processed by several instances. D4 then applies to the split, which happens once.
+- Some processing is meant to run in parallel, as with a batch split into parts processed by several instances. D4 then applies to the split, which happens once.
 
 ### How to verify
 

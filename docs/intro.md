@@ -2,7 +2,7 @@
 title: "RMIA, the Reference Model for Integration Architecture"
 sidebar_position: 1
 slug: /
-description: "RMIA is an open reference model for integration architecture: roles, 29 principles, patterns, case studies and a reference implementation, under CC BY 4.0."
+description: "RMIA is an open reference model for integration architecture, with roles, 29 principles, patterns, case studies and a reference implementation, under CC BY 4.0."
 keywords: ["integration architecture", "reference model", "enterprise integration", "integration principles", "integration patterns"]
 image: /img/previews/home.png
 ---
@@ -28,12 +28,12 @@ The model answers with three roles and one transport:
 
 ## Assumptions
 
-The model is designed for a context where four conditions hold. Where one is missing, its cost may exceed its benefit: see [Limits, trade-offs and open questions](/model/limits-and-open-questions).
+The model is designed for a context where four conditions hold. Where one is missing, its cost may exceed its benefit (see [Limits, trade-offs and open questions](/model/limits-and-open-questions)).
 
 1. Several heterogeneous systems, some of which are core systems to protect.
 2. Several teams that develop flows independently.
-3. A long life: systems and partners will change during the life of the flows.
-4. A need for traceability: who depends on what, and who has access to what.
+3. A long life for the flows, during which systems and partners will change.
+4. A need to trace who depends on what, and who has access to what.
 
 ## How the site is organized
 

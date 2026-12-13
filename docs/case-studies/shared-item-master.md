@@ -22,7 +22,7 @@ Three consumers, three ways of reading the same item master:
 | Warehouse (WMS) | A nightly extraction written by the WMS team | Items created during the day are unknown until the next night |
 | Reporting | Direct reads of the ERP database | A change of the ERP tables breaks the reports |
 
-Every new consumer adds load. Nobody on the ERP team can say who reads what, and they find out the hard way: when reporting asks for a new field, it turns out that a tool they had never heard of reads their tables directly, so that any change to those tables (a renamed column, a split table at the next upgrade) now risks breaking reports the ERP team cannot even see. The web shop, meanwhile, multiplies its calls with its traffic, and the WMS lives a day behind on new items.
+Every new consumer adds load. Nobody on the ERP team can say who reads what, and they find out the hard way. When reporting asks for a new field, it turns out that a tool they had never heard of reads their tables directly, so that any change to those tables (a renamed column, a split table at the next upgrade) now risks breaking reports the ERP team cannot even see. The web shop, meanwhile, multiplies its calls with its traffic, and the WMS lives a day behind on new items.
 
 ![Three consumers read the same items in three ways, and the ERP team sees none of them](/img/diagrams/314-item-three-readers.drawio.png)
 
@@ -51,13 +51,13 @@ In the target, `cnx-erp` captures item changes (from the change log of the ERP, 
 
 ## Walking through the change
 
-**Publishing.** It starts on the ERP side: the ERP team extends its connector to capture item changes. Every event carries the full item and is keyed by the item code, so the changes of item 4711 stay in order however many partitions the topic has. Writes that the connector makes itself on behalf of flows are recognized and not republished.
+**Publishing.** It starts on the ERP side, where the ERP team extends its connector to capture item changes. Every event carries the full item and is keyed by the item code, so the changes of item 4711 stay in order however many partitions the topic has. Writes that the connector makes itself on behalf of flows are recognized and not republished.
 
 **Initializing.** A newcomer loads the last state of each item from a compacted topic or an initial extraction, then follows the events.
 
 **Serving a new consumer.** Reporting finds the stream in the catalog and asks for read access, stating the stream, the expected volume, the criticality and whether the data is sensitive. Approval comes from the owner. On the ERP side nothing is developed, and the load stays flat.
 
-**Retiring the old reads.** As soon as a consumer reads its copy, its direct access goes: the database account of reporting, the nightly extraction of the WMS, the per-page calls of the web shop. Until the last of them is withdrawn, the catalog keeps them listed as remaining direct accesses.
+**Retiring the old reads.** As soon as a consumer reads its copy, its direct access goes, whether the database account of reporting, the nightly extraction of the WMS or the per-page calls of the web shop. Until the last of them is withdrawn, the catalog keeps them listed as remaining direct accesses.
 
 **Checking.** Can a lost event leave a copy wrong without anyone noticing? A periodic reconciliation answers that for the copies that matter (the web shop first), comparing them with the ERP and alerting above a threshold of gaps.
 
@@ -82,7 +82,7 @@ In the target, `cnx-erp` captures item changes (from the change log of the ERP, 
 | Failure | What happens | Who is told |
 |---|---|---|
 | A consumer is down for a day | It resumes from where it stopped; the retention of the stream covers the outage | Owner of the consumer |
-| The change capture stops | The absence alert fires: no change seen over a period during which there always are some | ERP team |
+| The change capture stops | The absence alert fires when no change is seen over a period during which there always are some | ERP team |
 | A copy drifts from the ERP | The reconciliation reports the gap | Owner of the copy |
 | The schema of Item must change incompatibly | A new version is published beside the old one until every consumer has moved | Product domain and consumers |
 
@@ -92,8 +92,8 @@ In the target, `cnx-erp` captures item changes (from the change log of the ERP, 
 
 - Reporting asks for read access to `erp.item.changed`; the owner of the stream, the ERP team, approves without developing anything ([A4](/principles/a-separation-of-responsibilities)).
 - The former direct reads of the ERP are listed and withdrawn once their consumers have moved ([F4](/principles/f-governance)).
-- Each access is read-only, per application, never shared between teams, and reviewed periodically: an access without observed traffic is proposed for removal.
-- Reporting copying the stream into a "private" stream of its own would duplicate an event already published: that is a sign of bad reuse, and is refused.
+- Each access is read-only, per application, never shared between teams, and reviewed periodically. An access without observed traffic is proposed for removal.
+- Reporting copying the stream into a "private" stream of its own would duplicate an event already published, which is a sign of bad reuse and is refused.
 
 ![Who owns each part of the shared item master](/img/diagrams/320-item-owners.drawio.png)
 

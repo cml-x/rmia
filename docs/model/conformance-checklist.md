@@ -102,7 +102,7 @@ The table below is illustrative. It shows the result of a review of the EDI orde
 
 ![A question a tool can answer is answered by the tool](/img/diagrams/219-who-answers-a-question.drawio.png)
 
-The checklist does not replace the automatic checks of [F2](/principles/f-governance): a question that a tool can answer should be answered by the tool, and the review keeps the questions that need judgment, such as the boundary between a business rule and a technical one.
+The checklist does not replace the automatic checks of [F2](/principles/f-governance). A question that a tool can answer should be answered by the tool, and the review keeps the questions that need judgment, such as the boundary between a business rule and a technical one.
 
 Over time, the share of questions answered by tools should grow. The [mapping table](/reference-implementation/principle-to-mechanism-mapping) of the reference implementation shows, for each principle, whether its check is automatic, done in review or observed in production.
 

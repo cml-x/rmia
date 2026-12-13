@@ -8,9 +8,9 @@ image: /img/previews/model.png
 
 What a role protects decides how it is divided. An entry shields the rest of the estate from an external format; a connector shields a system; a business flow guards the coherence of a process. Cut along any other line and the coupling the model removes comes straight back.
 
-Below, for each role: its unit of division, the secondary criteria that justify splitting further, the signs of a wrong boundary, and one test that tells a correct division from a wrong one.
+For each role, the sections below give its unit of division, the secondary criteria that justify splitting further, the signs of a wrong boundary, and one test that tells a correct division from a wrong one.
 
-![Three typical changes, each touching one component: a partner format changes its entry, a business rule changes its flow, an ERP upgrade changes its connectors](/img/diagrams/07-component-boundaries.drawio.png)
+![Each of three typical changes touches one component, with a partner format changing its entry, a business rule its flow and an ERP upgrade its connectors](/img/diagrams/07-component-boundaries.drawio.png)
 
 | Role | Unit of division | Secondary criteria | Anti-patterns | Owner |
 |---|---|---|---|---|
@@ -24,7 +24,7 @@ Below, for each role: its unit of division, the secondary criteria that justify 
 
 Good boundaries gather the reasons to change in one place. Entries change when their emitter changes, which makes the emitter their unit. For connectors that unit is the system, since they change with it. Business flows change with their process, and the process is therefore their unit.
 
-Pick any other unit and one reason to change gets spread over several components, or several reasons get packed into one. Consider a flow named after a pair of systems ("ERP-CRM flow"). It changes when either system changes, and again whenever a process using both of them changes, with no single owner able to decide for it. Or take a connector built for one consumer: the day a second consumer arrives, access to the system is duplicated and [A3](/principles/a-separation-of-responsibilities) is broken.
+Pick any other unit and one reason to change gets spread over several components, or several reasons get packed into one. Consider a flow named after a pair of systems ("ERP-CRM flow"). It changes when either system changes, and again whenever a process using both of them changes, with no single owner able to decide for it. Or take a connector built for one consumer. The day a second consumer arrives, access to the system is duplicated and [A3](/principles/a-separation-of-responsibilities) is broken.
 
 ## Entries
 
@@ -64,9 +64,9 @@ Calling another flow to reuse its code is ruled out ([C1](/principles/c-circulat
 
 ![A connector is split by domain, and each object moves to one of them](/img/diagrams/183-splitting-a-connector.drawio.png)
 
-Small systems get one connector. Large ones are divided by domain (`cnx-erp-sales`, `cnx-erp-stock`, `cnx-erp-finance`), with each object belonging to exactly one of them ([A3](/principles/a-separation-of-responsibilities)). Capacity is shared too: the owner of the system splits it between its connectors as quotas.
+Small systems get one connector. Large ones are divided by domain (`cnx-erp-sales`, `cnx-erp-stock`, `cnx-erp-finance`), with each object belonging to exactly one of them ([A3](/principles/a-separation-of-responsibilities)). Capacity is shared too, and the owner of the system splits it between its connectors as quotas.
 
-On the objects it owns, a connector exposes business operations (read a customer, create an order, publish a price change) and never the tables, screens or internal services behind them. That is what pays off on the day the system is replaced: connectors are rewritten, operations stay as they were ([replacing the ERP](/case-studies/erp-replacement)).
+On the objects it owns, a connector exposes business operations (read a customer, create an order, publish a price change) and never the tables, screens or internal services behind them. That pays off on the day the system is replaced, when connectors are rewritten and operations stay as they were ([replacing the ERP](/case-studies/erp-replacement)).
 
 Splitting a connector is warranted once one of its domains must be delivered, scaled or protected separately, and it usually happens gradually. First a single `cnx-erp` serves the early flows. Then sales and finance both start delivering changes to it every week, or the billing close begins to threaten order capture, and it is split into `cnx-erp-sales` and `cnx-erp-finance`. Objects move one by one, consumers follow, and the old connector is retired when no traffic reaches it any more.
 
@@ -85,7 +85,7 @@ Splitting a connector is warranted once one of its domains must be delivered, sc
 
 ## The test of a correct division
 
-Here is the test: in a correct division, a typical change touches one component only.
+The test says that, in a correct division, a typical change touches one component only.
 
 | Change | What changes |
 |---|---|
@@ -93,7 +93,7 @@ Here is the test: in a correct division, a typical change touches one component 
 | A new partner joins with a standard format | A profile in an existing entry, no code |
 | The ERP is upgraded | Its connectors only |
 | A business rule changes | The business flow concerned only |
-| A new consumer needs reference data | Nothing: it subscribes to the existing stream, with an approved access |
+| A new consumer needs reference data | Nothing, since it subscribes to the existing stream, with an approved access |
 | A system is replaced | Its connectors, rewritten behind the same contracts |
 
 Touching two components is sometimes legitimate, for instance when a new business capability needs both a new operation on a connector and a new step in a flow. What matters is the typical change. If it keeps touching several components, review the boundaries.
@@ -102,7 +102,7 @@ Touching two components is sometimes legitimate, for instance when a new busines
 
 ![The owner is the team that answers for the reason a component changes](/img/diagrams/185-ownership-follows-the-boundary.drawio.png)
 
-Ownership follows the same logic: whoever is best placed to answer for the reason a component changes owns it. Partner entries go to the partner relations team, which knows when and why formats change. Flows belong to their domain, with a business owner who decides the rules and a technical owner who answers for the component. Connectors go to the team that knows the system, since it knows its limits and hears first of any change. Owners decide; consumers are consulted ([A4](/principles/a-separation-of-responsibilities)).
+By the same logic, whoever is best placed to answer for the reason a component changes owns it. Partner entries go to the partner relations team, which knows when and why formats change. Flows belong to their domain, with a business owner who decides the rules and a technical owner who answers for the component. Connectors go to the team that knows the system, since it knows its limits and hears first of any change. Owners decide; consumers are consulted ([A4](/principles/a-separation-of-responsibilities)).
 
 ## See also
 

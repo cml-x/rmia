@@ -7,9 +7,9 @@ keywords: ["integration principles", "integration architecture", "integration go
 image: /img/previews/principles.png
 ---
 
-Four principles assign each responsibility to one role and one owner. They are what makes a partner or a system replaceable, and they are the first ones an estate loses under delivery pressure: each shortcut they forbid saves a few days, and the cost appears years later, when a system has to be replaced or a partner changes its format.
+Four principles assign each responsibility to one role and one owner. They are what makes a partner or a system replaceable, and they are the first ones an estate loses under delivery pressure, because each shortcut they forbid saves a few days and the cost appears years later, when a system has to be replaced or a partner changes its format.
 
-![The four principles of family A: adapters translate, the flow decides, each system has one access, everything has an owner](/img/diagrams/100-a-family-overview.drawio.png)
+![The four principles of family A, where adapters translate, the flow decides, each system has one access and everything has an owner](/img/diagrams/100-a-family-overview.drawio.png)
 
 | Id | Principle | Level |
 |---|---|---|
@@ -30,7 +30,7 @@ The family rests on one observation. In an integration estate, two kinds of chan
 
 ### Why
 
-An entry or a connector knows a format: the EDI segments of a distributor, the tables of the ERP, the JSON of a web shop. A business flow knows rules: when an order is accepted, which price applies, what to do when the stock is short. If a connector holds a rule, changing the rule means changing the connector, whose owner is the team of the system, and that team neither knows nor owns the rule. If a flow reads a field in the format of the ERP, replacing the ERP means rewriting the flow, which had nothing to do with the ERP.
+An entry or a connector knows a format, such as the EDI segments of a distributor, the tables of the ERP or the JSON of a web shop. A business flow knows rules, which say when an order is accepted, which price applies and what to do when the stock is short. If a connector holds a rule, changing the rule means changing the connector, whose owner is the team of the system, and that team neither knows nor owns the rule. If a flow reads a field in the format of the ERP, replacing the ERP means rewriting the flow, which had nothing to do with the ERP.
 
 Keeping the two apart is what lets a partner be replaced by writing one entry, and a system by rewriting its connectors. The [ERP replacement](/case-studies/erp-replacement) case shows the gain at its largest.
 
@@ -85,7 +85,7 @@ Finance reads the distributor's files on its own to forecast revenue. When the d
 
 ### Hard cases
 
-- A format can be split by direction. The incoming orders and the outgoing order responses of the same distributor are two formats with two translators: the entry translates what comes in, the connector what goes out ([a partner that sends and receives](/patterns/partner-in-and-out)).
+- A format can be split by direction. The incoming orders and the outgoing order responses of the same distributor are two formats with two translators, where the entry translates what comes in and the connector what goes out ([a partner that sends and receives](/patterns/partner-in-and-out)).
 - A standard format shared by many partners (a version of EDIFACT, a common XML schema) is translated once, with a profile per partner for its variations. The variations do not justify a second translator.
 
 ### How to verify
@@ -103,7 +103,7 @@ Finance reads the distributor's files on its own to forecast revenue. When the d
 
 ### Why
 
-A core system has a capacity, a security model and an owner. When it is reached by one connector per object, that connector concentrates what protects the system: the quotas granted to each caller, the single level of retries, the technical account, the knowledge of the system's errors. When it is reached from many places, each of those places has its own retries, its own account and its own idea of the load the system can take, and the owner of the system can no longer tell who does what.
+A core system has a capacity, a security model and an owner. When it is reached by one connector per object, that connector concentrates what protects the system, namely the quotas granted to each caller, the single level of retries, the technical account and the knowledge of the system's errors. When it is reached from many places, each of those places has its own retries, its own account and its own idea of the load the system can take, and the owner of the system can no longer tell who does what.
 
 A3 is also what makes a system replaceable at a known cost. If every access goes through its connectors, replacing the system means rewriting them. If some flows reach the database directly, the scope of the replacement is unknown until someone searches the code and the network logs.
 
@@ -127,7 +127,7 @@ A team adds a direct read of the ERP database for a dashboard refreshed every mi
 
 ### How to verify
 
-- Access control on the system side: network paths and technical accounts accept the connector only.
+- Access control on the system side, where network paths and technical accounts accept the connector only.
 - In the catalog, each object is attached to one connector.
 - The observed map of calls ([F4](/principles/f-governance)) shows no access to the system that does not come from its connector.
 
@@ -139,7 +139,7 @@ A team adds a direct read of the ERP database for a dashboard refreshed every mi
 
 ### Why
 
-An element without an owner can neither evolve nor be retired: no one may approve a change, and no one dares remove it. It accumulates, and the estate fills with connectors that "someone may still use". An element with several owners is worse, because each one changes it for its own needs and the changes collide.
+An element without an owner can neither evolve nor be retired, since no one may approve a change and no one dares remove it. It accumulates, and the estate fills with connectors that "someone may still use". An element with several owners is worse, because each one changes it for its own needs and the changes collide.
 
 Ownership also decides who answers a request. When a team needs read access to a stream, it asks the owner of the stream; when a consumer needs a new field, it asks the owner of the contract. Without a named owner, the request goes to a committee or to whoever answers first.
 
@@ -178,7 +178,7 @@ A connector built for a project is kept after the project ends. Three teams add 
 | A1 and [B2](/principles/b-contracts-and-data) | A flow translates between published languages, never from external formats |
 | A3 and [C2](/principles/c-circulation) | Fewer synchronous reads of the system make its single access point lighter to carry |
 
-The family has a cost, recorded as [Q1](/model/limits-and-open-questions): every exchange goes through two translations, from the external format to the published language, then from the published language to the system. For a single consumer of a stable system, that cost is real. The model keeps the rule because estates rarely stay at a single consumer, and the cost of separating responsibilities later is much higher than the cost of separating them from the start.
+The family has a cost, recorded as [Q1](/model/limits-and-open-questions). Every exchange goes through two translations, from the external format to the published language, then from the published language to the system. For a single consumer of a stable system, that cost is real. The model keeps the rule because estates rarely stay at a single consumer, and the cost of separating responsibilities later is much higher than the cost of separating them from the start.
 
 ## See also
 

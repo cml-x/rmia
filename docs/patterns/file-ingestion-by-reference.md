@@ -1,26 +1,26 @@
 ---
 title: File Ingestion by Reference
 sidebar_position: 4
-description: "Ingest partner files safely: detect complete files, reject duplicates by fingerprint, store the file and publish only its reference."
+description: "Ingest partner files safely by detecting complete files, rejecting duplicates by fingerprint, storing the file and publishing only its reference."
 keywords: ["integration patterns", "enterprise integration patterns", "event-driven architecture", "Apache Camel"]
 image: /img/previews/patterns.png
 ---
 
-Orders, tracking updates, price lists, bank statements: partners and internal systems still drop files. Here the entry waits until a file is complete, turns away duplicates, stores it, and publishes a message carrying nothing but its reference. Line-by-line processing and the batch report are the flow's job.
+Orders, tracking updates, price lists and bank statements still arrive as files dropped by partners and internal systems. Here the entry waits until a file is complete, turns away duplicates, stores it, and publishes a message carrying nothing but its reference. Line-by-line processing and the batch report are the flow's job.
 
 Files remain among the most common ways organizations exchange data. They are also among the least governed.
 
-![File ingestion: complete, once, by reference, line by line](/img/diagrams/12-file-ingestion-by-reference.drawio.png)
+![A file ingested complete, once, by reference and line by line](/img/diagrams/12-file-ingestion-by-reference.drawio.png)
 
 ## Context
 
-![Without the pattern: three ordinary accidents, and no error for any of them](/img/diagrams/234-file-context.drawio.png)
+![Without the pattern, three ordinary accidents happen with no error for any of them](/img/diagrams/234-file-context.drawio.png)
 
 One file may hold hundreds or thousands of records. It can show up half written, show up twice, or never show up, and a single bad line must not hold back the rest. Often the sender sits outside the organization, with its own calendar, its own format and its own idea of what "sent" means.
 
 ## Forces
 
-- An event bus is not a file system: a large file does not belong in a message.
+- An event bus is not a file system, and a large file does not belong in a message.
 - A file read before it is fully written produces a truncated batch, which often passes validation because each line is valid.
 - The same file may be dropped twice, by mistake or by a retry of the sender, sometimes under another name.
 - A batch rejected as a whole turns one wrong line into a general incident.
@@ -42,15 +42,15 @@ One file may hold hundreds or thousands of records. It can show up half written,
 
 ## Walking through it
 
-![A file of 200 orders: stored once, published by reference, processed line by line](/img/diagrams/235-file-sequence.drawio.png)
+![A file of 200 orders is stored once, published by reference and processed line by line](/img/diagrams/235-file-sequence.drawio.png)
 
 1. A distributor drops `orders-0412.edi` into its folder, then `orders-0412.edi.done` once the transfer is finished.
 2. `edi-gateway` sees the marker, reads the file once, computes its fingerprint and checks its registry of received files. The fingerprint is new.
 3. The entry stores the file in file storage and publishes `edi.orders.received` with the reference, the fingerprint, the sender and the number of lines.
 4. `sales-flow` receives the event, opens the file from storage as a stream and translates each order into the published language of sales.
 5. For each order, it calls `cnx-erp` with the order number of the distributor as idempotency key. An order for an unknown item is rejected with its reason; the 199 others are created.
-6. The flow publishes the report: 200 received, 199 created, 1 rejected. The rejected line goes back to the distributor in its order response.
-7. At 10:20 the distributor, after a network error on its side, drops the same file again under the name `orders-0412-retry.edi`. The fingerprint is known: the entry logs the duplicate and publishes nothing.
+6. The flow publishes the report, with 200 received, 199 created and 1 rejected. The rejected line goes back to the distributor in its order response.
+7. At 10:20 the distributor, after a network error on its side, drops the same file again under the name `orders-0412-retry.edi`. The fingerprint is known, so the entry logs the duplicate and publishes nothing.
 
 ## Detecting a complete file
 
@@ -100,9 +100,9 @@ There is a bill. Someone has to operate the file store, secure it and purge it a
 
 ## When not to use it
 
-- The records are not independent, such as an accounting journal that must balance: the batch is accepted or rejected as a whole, and the report says why.
-- The sender can send events or calls one record at a time: a file adds a delay and a format for nothing.
-- The file is small and internal, and both sides are under the same owner: the pattern still applies, but stable size and a short window may be enough.
+- The records are not independent, such as an accounting journal that must balance. The batch is then accepted or rejected as a whole, and the report says why.
+- The sender can send events or calls one record at a time, in which case a file adds a delay and a format for nothing.
+- The file is small and internal, and both sides are under the same owner. The pattern still applies, but stable size and a short window may be enough.
 
 ## How to verify
 

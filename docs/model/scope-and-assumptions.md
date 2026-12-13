@@ -30,19 +30,19 @@ The model answers with three decisions, each developed in its principles:
 
 ## Scope
 
-![At the border of the scope: an emitter on one side, a subscriber on the other](/img/diagrams/155-cases-at-the-border-of-the-scope.drawio.png)
+![At the border of the scope stand an emitter on one side and a subscriber on the other](/img/diagrams/155-cases-at-the-border-of-the-scope.drawio.png)
 
 | In scope | Out of scope |
 |---|---|
 | Integration between the applications of the enterprise (A2A) | Bulk loading of analytical warehouses, which belongs to data pipelines |
 | Integration with external partners (B2B) | Integration inside a single application |
-| Every way of triggering a processing: request, file, schedule, event, data change | User interfaces |
+| Every way of triggering a processing, whether request, file, schedule, event or data change | User interfaces |
 
 The boundaries call for a few clarifications.
 
 | Case | Position of the model |
 |---|---|
-| Analytical pipelines | A pipeline that copies whole tables every night into a warehouse follows other rules: volume first, transformations in bulk, no business decision on each record. When an analytical platform consumes the events of the estate, it is a subscriber like any other, and the model applies to the access it requests |
+| Analytical pipelines | A pipeline that copies whole tables every night into a warehouse follows other rules, with volume first, transformations in bulk and no business decision on each record. When an analytical platform consumes the events of the estate, it is a subscriber like any other, and the model applies to the access it requests |
 | Modules of one application | Two modules deployed and released together are not integrated in the sense of the model. Once they are released separately and owned by different teams, they are two systems |
 | User interfaces | A screen that calls a system is not an integration. A web shop or a mobile application that sends orders to the estate is an emitter, and it reaches the estate through an entry |
 | Services exposed to partners | When the organization exposes its own services to partners, those partners are emitters, and the services they call are entries |
@@ -51,12 +51,12 @@ The boundaries call for a few clarifications.
 
 ![Each assumption justifies a part of the model](/img/diagrams/156-assumptions-and-what-they-justify.drawio.png)
 
-The model is designed for a context where the four conditions below hold. Where one is missing, the model may cost more than it brings: see [Limits, trade-offs and open questions](/model/limits-and-open-questions), Q8.
+The model is designed for a context where the four conditions below hold. Where one is missing, the model may cost more than it brings (see [Limits, trade-offs and open questions](/model/limits-and-open-questions), Q8).
 
 1. Several heterogeneous systems, some of which are core systems to protect.
 2. Several teams that develop flows independently.
-3. A long life: systems and partners will change while the flows are in use.
-4. A need for traceability: knowing who depends on what, and who has access to what.
+3. A long life, in which systems and partners will change while the flows are in use.
+4. A need for traceability, that is, knowing who depends on what, and who has access to what.
 
 Each assumption justifies a part of the model. With no core system to protect, the single access point of [A3](/principles/a-separation-of-responsibilities) protects little. A single team gains little from ownership ([A4](/principles/a-separation-of-responsibilities)) and contracts ([B1](/principles/b-contracts-and-data)), since its members already talk to each other. If systems and partners never change, the cost of the double translation is never paid back. And where no one needs to know who depends on what, the catalog ([F1](/principles/f-governance)) is paperwork.
 
@@ -84,7 +84,7 @@ The model borrows from approaches that architects already know, and its position
 | Domain-driven design | Domains, published languages, translation between domains | The model applies these ideas to integration components and adds rules for triggers, waits, batches and governance |
 | Data mesh | Domain ownership, data treated as a product with a contract | The model concerns operational exchanges between systems; analytical data products are out of scope |
 
-None of these approaches is wrong. The model combines parts of them and adds what integration estates usually lack: an owner for every trigger and rules for batches and waits, under a governance that machines can check.
+None of these approaches is wrong. The model combines parts of them and adds what integration estates usually lack. That is an owner for every trigger and rules for batches and waits, under a governance that machines can check.
 
 ## Normative terms
 

@@ -8,19 +8,19 @@ image: /img/previews/patterns.png
 
 Most partners talk in both directions. A distributor sends orders and gets order responses back; a carrier is handed shipments and returns tracking updates. Such a partner gets two components (an entry for what it sends, a connector for what it is sent) and two contracts.
 
-![One partner, two components: an entry for what it sends, a connector for what it receives](/img/diagrams/18-partner-in-and-out.drawio.png)
+![One partner served by two components, an entry for what it sends and a connector for what it receives](/img/diagrams/18-partner-in-and-out.drawio.png)
 
 ## Context
 
-![Without the pattern: one component mixes two directions and two sets of credentials](/img/diagrams/276-partner-context.drawio.png)
+![Without the pattern, one component mixes two directions and two sets of credentials](/img/diagrams/276-partner-context.drawio.png)
 
-For the model, a partner is a system like the ERP or the warehouse: outside the integration estate, with formats, opening hours and an owner of its own. Whatever it sends is an external stimulus, so an entry owns it ([D1](/principles/d-triggering)). Whatever it receives is an effect on a system, and effects are produced by connectors.
+For the model, a partner is a system like the ERP or the warehouse. It sits outside the integration estate, with formats, opening hours and an owner of its own. Whatever it sends is an external stimulus, so an entry owns it ([D1](/principles/d-triggering)). Whatever it receives is an effect on a system, and effects are produced by connectors.
 
 Teams usually start with one "partner component". Why not, when one team owns the relationship and one person knows the formats? Because that component then mixes two triggers, two directions and two sets of credentials, and each change made for one direction is a risk for the other.
 
 ## Forces
 
-- The two directions change at different times: a new message type is received one year, the response format changes the next.
+- The two directions change at different times. A new message type is received one year, the response format changes the next.
 - Credentials to read from the partner and to write to it are not the same, and should not be readable by the same component.
 - The incoming direction must validate and reject; the outgoing direction must protect the partner (quotas, retries, delivery windows). These are different jobs.
 - The same team often runs both, which makes a single component tempting.
@@ -28,7 +28,7 @@ Teams usually start with one "partner component". Why not, when one team owns th
 
 ## Solution
 
-1. An **entry** receives what the partner sends, translates it into the published language and rejects what is invalid. It owns the trigger: the file dropped, the message received, the file fetched at intervals.
+1. An **entry** receives what the partner sends, translates it into the published language and rejects what is invalid. It owns the trigger, whether that is the file dropped, the message received or the file fetched at intervals.
 2. A **connector** sends to the partner what the flows produce, translating from the published language into the format of the partner. It is the only component that writes to the partner.
 3. The two have separate contracts, separate credentials and separate declarations in the catalog, even when one team owns both.
 4. A process that sends and expects an answer, such as an order response and its acknowledgment, is held by the **business flow**, with a wait ([wait with an owner and a deadline](/patterns/wait-with-a-deadline)).
@@ -42,11 +42,11 @@ Teams usually start with one "partner component". Why not, when one team owns th
 | Credentials | Read access on the partner's channel | Write access on the partner's channel |
 | Contract | What the organization accepts from the partner | What the organization sends to the partner |
 
-![Two components, two accounts: neither can act in the other direction](/img/diagrams/278-partner-credentials.drawio.png)
+![With two components and two accounts, neither can act in the other direction](/img/diagrams/278-partner-credentials.drawio.png)
 
 ## Walking through it
 
-![An EDI exchange: the entry only reads, the connector only writes](/img/diagrams/277-partner-sequence.drawio.png)
+![In an EDI exchange, the entry only reads and the connector only writes](/img/diagrams/277-partner-sequence.drawio.png)
 
 Take a distributor that exchanges orders by EDI, through files dropped on a file server.
 
@@ -72,7 +72,7 @@ At no point does the entry write to the distributor. The connector, for its part
 
 ## Failure modes
 
-![A partner that stops sending produces no error: the absence alert says so](/img/diagrams/280-partner-absence.drawio.png)
+![A partner that stops sending produces no error, and the absence alert says so](/img/diagrams/280-partner-absence.drawio.png)
 
 | What fails | What the pattern does | What a reviewer checks |
 |---|---|---|
@@ -95,7 +95,7 @@ At no point does the entry write to the distributor. The connector, for its part
 
 ## Consequences
 
-Each direction can now change on its own schedule. Credentials follow the same split: the read account is visible to the entry alone, the write account to the connector alone, and a leak on one side leaves the other closed. As for the link between an ORDERS message and its ORDRSP, it lives in `sales-flow`, where an analyst can read it and a developer can change it. It costs one more component to declare and run, and two contracts to maintain. Heavy, for a partner that exchanges two message types and has not changed them in years. Q1 of [Limits, trade-offs and open questions](/model/limits-and-open-questions) discusses when a lighter setup is acceptable.
+Each direction can now change on its own schedule. Credentials follow the same split. The read account is visible to the entry alone, the write account to the connector alone, and a leak on one side leaves the other closed. As for the link between an ORDERS message and its ORDRSP, it lives in `sales-flow`, where an analyst can read it and a developer can change it. It costs one more component to declare and run, and two contracts to maintain. Heavy, for a partner that exchanges two message types and has not changed them in years. Q1 of [Limits, trade-offs and open questions](/model/limits-and-open-questions) discusses when a lighter setup is acceptable.
 
 ## When not to use it
 
@@ -114,11 +114,11 @@ Each direction can now change on its own schedule. Credentials follow the same s
 
 ![How this pattern connects to the others](/img/diagrams/281-partner-related.drawio.png)
 
-Readers of Enterprise Integration Patterns (Hohpe and Woolf) will recognize two Channel Adapters, one per direction. Their translation keeps the partner's model out of the organization's domain, which Domain-Driven Design (Evans) calls an Anti-Corruption Layer. What RMIA adds is a placement rule: two directions make two components, each with its own trigger, contract and credentials.
+Readers of Enterprise Integration Patterns (Hohpe and Woolf) will recognize two Channel Adapters, one per direction. Their translation keeps the partner's model out of the organization's domain, which Domain-Driven Design (Evans) calls an Anti-Corruption Layer. What RMIA adds is a placement rule under which two directions make two components, each with its own trigger, contract and credentials.
 
 ## Example
 
-[EDI orders from a distributor](/case-studies/edi-orders-from-a-distributor) tells the full story: `edi-gateway` reads the order files, `cnx-distributor` builds and drops the responses, and `sales-flow` sits between them, creating the orders and waiting for the acknowledgment. Later, a carrier sending tracking files reused that same entry with one new profile ([onboarding a new carrier](/case-studies/onboarding-a-carrier)).
+[EDI orders from a distributor](/case-studies/edi-orders-from-a-distributor) tells the full story. In it, `edi-gateway` reads the order files, `cnx-distributor` builds and drops the responses, and `sales-flow` sits between them, creating the orders and waiting for the acknowledgment. Later, a carrier sending tracking files reused that same entry with one new profile ([onboarding a new carrier](/case-studies/onboarding-a-carrier)).
 
 ## See also
 

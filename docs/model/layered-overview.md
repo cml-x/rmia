@@ -19,18 +19,18 @@ Each role exists because it absorbs one kind of change that the others must neve
 | Role | What it protects | The change it absorbs | What it hands on |
 |---|---|---|---|
 | Entry | The rest of the estate, from the format and the behavior of one emitter | A partner or a channel changes its format, its protocol or its schedule | Commands, documents and events in the published language of a domain |
-| Business flow | The coherence of one business process | A business rule changes: a check, an order of steps, a deadline, a compensation | Calls to connectors, events, waits |
+| Business flow | The coherence of one business process | A business rule changes, such as a check, an order of steps, a deadline or a compensation | Calls to connectors, events, waits |
 | Connector | One system, from load, misuse and direct access | The system is upgraded, reconfigured or replaced | Answers and events in the published language |
 
 A role is a responsibility, and it says nothing about deployment. One role can be realized by several deployable components (a large system has several connectors), and the model never asks a component to hold two roles. The rules that divide each role into components are in [component boundaries per role](/model/component-boundaries).
 
-Entries and connectors are both adapters: they translate between an external format and a published language. They sit on opposite sides for a reason. An entry faces an emitter the organization does not control and must defend against it: it validates, rejects, and decides nothing. A connector faces a system the organization depends on and must protect it: it applies quotas, retries technical errors, and decides nothing either. Neither can be merged into the other without mixing the two directions of trust.
+Entries and connectors are both adapters, which means they translate between an external format and a published language. They sit on opposite sides for a reason. An entry faces an emitter the organization does not control and must defend against it, so it validates, rejects, and decides nothing. A connector faces a system the organization depends on and must protect it. It applies quotas, retries technical errors, and decides nothing either. Neither can be merged into the other without mixing the two directions of trust.
 
 ## The event bus, a channel without a role
 
 ![The bus decouples those who publish from those who subscribe](/img/diagrams/175-the-event-bus.drawio.png)
 
-The bus carries events and documents between components. It holds no business logic, and it neither translates a format nor owns a trigger. Its job is to decouple those who publish from those who subscribe: the publisher does not know who reads, and a subscriber can be added without any change on the side of the publisher.
+The bus carries events and documents between components. It holds no business logic, and it neither translates a format nor owns a trigger. Its job is to decouple those who publish from those who subscribe. The publisher does not know who reads, and a subscriber can be added without any change on the side of the publisher.
 
 For that, a bus must offer a few guarantees, which the model states without naming a product.
 
@@ -51,7 +51,7 @@ Large documents do not travel on the bus. They are stored aside, and the event c
 
 ![The arcs allowed for synchronous calls, and the arcs forbidden](/img/diagrams/02-synchronous-direction.drawio.png)
 
-The first rule keeps the graph of synchronous dependencies free of cycles and limited in depth. A chain has at most three synchronous hops before it reaches a system, so its total delay can be calculated, and a slow system can slow down only the chains that call it. The second rule moves everything else off that path: what can wait goes through the bus, where a slow subscriber delays itself and no one else.
+The first rule keeps the graph of synchronous dependencies free of cycles and limited in depth. A chain has at most three synchronous hops before it reaches a system, so its total delay can be calculated, and a slow system can slow down only the chains that call it. The second rule moves everything else off that path. What can wait goes through the bus, where a slow subscriber delays itself and no one else.
 
 ## What each layer knows
 
@@ -63,19 +63,19 @@ The first rule keeps the graph of synchronous dependencies free of cycles and li
 | Business flows | Published languages, the rules of a process | An external format, the technology of a system |
 | Connectors | The format and the limits of one system, the published language | A business rule, another connector |
 
-A flow may translate between the published languages of two domains when it consumes the language of another domain. That translation is allowed: the separation of [A1](/principles/a-separation-of-responsibilities) concerns external formats only ([B2](/principles/b-contracts-and-data)).
+A flow may translate between the published languages of two domains when it consumes the language of another domain. That translation is allowed because the separation of [A1](/principles/a-separation-of-responsibilities) concerns external formats only ([B2](/principles/b-contracts-and-data)).
 
 ## Direction of dependencies and direction of data
 
-An event published by a connector and consumed by a flow carries data upward. That does not break the rule: the rule constrains synchronous dependencies, and the connector does not know who subscribes. Confusing the direction of dependencies with the direction of data is the first of the [blind spots of a naive layered model](/model/blind-spots-of-naive-layering).
+An event published by a connector and consumed by a flow carries data upward. That does not break the rule, which constrains synchronous dependencies, and the connector does not know who subscribes. Confusing the direction of dependencies with the direction of data is the first of the [blind spots of a naive layered model](/model/blind-spots-of-naive-layering).
 
 ![A synchronous call goes down from the flow to the connector; an event goes up from the connector to the flow through the Kafka topic erp.item.changed, and the connector does not know who reads it](/img/diagrams/08-dependencies-and-data.drawio.png)
 
-The test is simple: remove the subscriber and see whether the publisher must change. If it does not, there is no dependency from the publisher to the subscriber, whatever the direction of the data.
+A simple test is to remove the subscriber and see whether the publisher must change. If it does not, there is no dependency from the publisher to the subscriber, whatever the direction of the data.
 
 ## A chain from end to end
 
-![The capture of a web order: three synchronous hops, one event](/img/diagrams/177-a-chain-from-end-to-end.drawio.png)
+![The capture of a web order takes three synchronous hops and one event](/img/diagrams/177-a-chain-from-end-to-end.drawio.png)
 
 The capture of a web order shows the roles at work. The names are those used in the [web order capture](/case-studies/web-order-capture) case study.
 

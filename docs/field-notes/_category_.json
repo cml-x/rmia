@@ -4,7 +4,7 @@
   "link": {
     "type": "generated-index",
     "slug": "/field-notes",
-    "description": "Lessons from applying the model: what worked, what did not, and what it changed in the model.",
+    "description": "Lessons from applying the model, with what worked, what did not, and what it changed in the model.",
     "keywords": [
       "integration architecture",
       "lessons learned",

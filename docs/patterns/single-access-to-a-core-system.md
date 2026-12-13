@@ -12,9 +12,9 @@ Only its connectors reach a core system (most often the ERP). Independent locks 
 
 ## Context
 
-![Without the pattern: a core system attracts direct accesses](/img/diagrams/283-single-access-context.drawio.png)
+![Without the pattern, a core system attracts direct accesses](/img/diagrams/283-single-access-context.drawio.png)
 
-Over the years, a core system collects direct accesses: a database read for a campaign, an extraction tool, an old point-to-point link, a script written during an incident and never removed. Every one of them slips past quotas, credentials and contract. Over the years the system becomes harder to run, then nearly impossible to replace.
+Over the years, a core system collects direct accesses, among them a database read for a campaign, an extraction tool, an old point-to-point link and a script written during an incident and never removed. Every one of them slips past quotas, credentials and contract. Over the years the system becomes harder to run, then nearly impossible to replace.
 
 [A3](/principles/a-separation-of-responsibilities) states the rule, one access point per object of a system. Stating it is easy. Making it hold is another matter in an estate where new teams arrive every quarter, deadlines are tight, and whoever asks for direct access usually has a good reason.
 
@@ -41,21 +41,21 @@ Over the years, a core system collects direct accesses: a database read for a ca
 | Locks protected from change | Only the platform team can open a new path or remove a lock | Security, through access rights |
 | The system itself closed | It accepts one source address and one integration account | Owner of the system |
 
-4. An automatic test tries, regularly, to call the system from another component: it passes when the call fails.
-5. The traffic toward the system is watched: any source other than its connectors raises an alert.
+4. An automatic test tries, regularly, to call the system from another component, and it passes when the call fails.
+5. The traffic toward the system is watched, so that any source other than its connectors raises an alert.
 6. Historical direct accesses are listed, each with an owner, a plan to move to the connector and a removal date. Until then they are derogations ([F6](/principles/f-governance)).
 7. Bulk needs are served by events or by extractions run by the connector, never by a second door.
 
 ## Walking through it
 
-![Five independent locks: had one failed, the next still holds](/img/diagrams/284-single-access-locks.drawio.png)
+![Had one of the five independent locks failed, the next still holds](/img/diagrams/284-single-access-locks.drawio.png)
 
 Suppose a team building a campaign tool deploys a component that tries to read customer data straight from the ERP database.
 
-1. Its outgoing traffic is closed by default: the network rejects the connection before it leaves the namespace.
+1. Its outgoing traffic is closed by default, so the network rejects the connection before it leaves the namespace.
 2. Had the team declared an exception in its own namespace, the ERP address would still not resolve, because the system is visible only to the namespace of its connectors.
 3. Had the team found the IP address, the single path out would refuse a source that is not the identity of `cnx-erp-sales`.
-4. Had the team tried to change these rules, the admission policies would refuse the change: only the platform team may create such paths.
+4. Had the team tried to change these rules, the admission policies would refuse the change, because only the platform team may create such paths.
 5. Had every other lock failed, the ERP's own firewall accepts one source address, and the database account of the integration is not the one the team holds.
 6. The scheduled proof test, which makes the same attempt every hour from a test namespace, keeps passing. The traffic watch shows no new source.
 

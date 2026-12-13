@@ -6,7 +6,7 @@ keywords: ["Apache Camel", "Apache Kafka", "Kubernetes", "service mesh", "API ga
 image: /img/previews/reference-implementation.png
 ---
 
-Kubernetes is where every component runs and how they are organized. GitOps and policies as code turn it into the tool of governance: every connection is declared, checked automatically and traceable. What is not in Git cannot be deployed.
+Kubernetes is where every component runs and how they are organized. GitOps and policies as code turn it into the tool of governance, where every connection is declared, checked automatically and traceable. What is not in Git cannot be deployed.
 
 ![Git, policies and the five locks toward the ERP](/img/diagrams/39-kubernetes-gitops.drawio.png)
 
@@ -19,22 +19,22 @@ Kubernetes is where every component runs and how they are organized. GitOps and 
 
 ## Organization
 
-- One namespace per domain and per layer: `system-erp`, `sales-flows`, `web-entries`.
-- Mandatory labels on every deployment: `chain-id`, `domain`, `layer`, `owner`, `criticality`.
+- One namespace per domain and per layer, for example `system-erp`, `sales-flows` and `web-entries`.
+- The labels `chain-id`, `domain`, `layer`, `owner` and `criticality` are mandatory on every deployment.
 - A Kubernetes `NetworkPolicy` that denies outgoing traffic by default, in addition to the mesh.
-- Access rights: only the owning team changes its namespace; only the platform team changes shared network resources.
+- By access rights, only the owning team changes its namespace and only the platform team changes shared network resources.
 
 ![One namespace per domain and per layer, five labels on every deployment](/img/diagrams/410-k8s-namespaces-and-labels.drawio.png)
 
 ## From a change to the cluster
 
-1. A team proposes a change in Git: code, declarations, access policies and catalog entry together.
+1. A team proposes a change in Git, with code, declarations, access policies and catalog entry together.
 2. The owner of each element touched approves the pull request.
 3. Policies check the change. A deployment that breaks a rule is refused, with the rule it breaks.
-4. Argo CD applies the change to the cluster and keeps the cluster aligned: a change made by hand is reverted.
+4. Argo CD applies the change to the cluster and keeps the cluster aligned, so a change made by hand is reverted.
 5. The catalog is generated from Git and the labels, so it is up to date with what runs.
 
-This is [F1](/principles/f-governance) made mechanical: declaring is the only way to deploy.
+This is [F1](/principles/f-governance) made mechanical, since declaring is the only way to deploy.
 
 ![From a change in Git to the cluster](/img/diagrams/411-k8s-change-to-cluster.drawio.png)
 
@@ -48,7 +48,7 @@ This is [F1](/principles/f-governance) made mechanical: declaring is the only wa
 | Refuse a Kafka topic without a registered schema | [B3](/principles/b-contracts-and-data) |
 | Refuse a scheduled or file trigger without its label and absence window | [D2](/principles/d-triggering), [D3](/principles/d-triggering) |
 
-A documented exception is a derogation ([F6](/principles/f-governance)): written, approved, dated, with a review date. The policy reads the register and lets through exactly what it records.
+A documented exception is a derogation ([F6](/principles/f-governance)) that is written, approved and dated, with a review date. The policy reads the register and lets through exactly what it records.
 
 ![A deployment is admitted, refused, or admitted by a recorded derogation](/img/diagrams/412-k8s-policy-admission.drawio.png)
 
@@ -74,7 +74,7 @@ Each lock can fail or be misconfigured. Together, getting around them requires c
 - The logs of the egress gateway must show a single source identity toward the ERP. Any other identity raises an alert.
 - The inventory of historical point-to-point integrations (direct database access, ETL jobs) is kept, with a migration plan toward the connector.
 
-![The proof: a test that passes only when the call fails](/img/diagrams/414-k8s-automatic-proof.drawio.png)
+![The proof is a test that passes only when the call fails](/img/diagrams/414-k8s-automatic-proof.drawio.png)
 
 ## See also
 

@@ -13,7 +13,7 @@ def h(d, a, b, y, x1, x2, label="", **kw):
 ASYNC = {"color": BLUE, "dashed": True}
 
 # 20: the monthly billing close
-d = Diagram("20-monthly-billing-close", "Monthly billing close: a time trigger, a command and event pair, a file by reference", 1320, 680)
+d = Diagram("20-monthly-billing-close", "Monthly billing close with a time trigger, a command and event pair and a file by reference", 1320, 680)
 d.box("t", "<b>Time trigger</b><br>1st of the month, 2 a.m.<br>owned by billing-flow", 40, 80, 200, 80)
 d.box("flow", "<b>billing-flow</b><br>groups by customer, calculates", 320, 80, 260, 80, "accent")
 d.box("cnx", "<b>cnx-erp</b>", 780, 80, 220, 80)
@@ -39,7 +39,7 @@ h(d, "msg", "mail", 610, 510, 580)
 d.write()
 
 # 21: EDI orders from a distributor
-d = Diagram("21-edi-orders", "EDI orders: read once, create in the ERP, answer, wait for the acknowledgment", 1320, 660)
+d = Diagram("21-edi-orders", "EDI orders read once, created in the ERP, answered, with a wait for the acknowledgment", 1320, 660)
 d.box("dist", "<b>Distributor</b><br>order files, acknowledgments", 40, 80, 180, 80, "ext")
 d.box("entry", "<b>edi-gateway</b><br>complete file, fingerprint", 300, 80, 200, 80)
 d.box("flow", "<b>edi-sales-flow</b><br>splits, checks items on its copy", 580, 80, 260, 80, "accent")
@@ -62,7 +62,7 @@ d.edge("out", "dist", "6 ORDRSP", via=[(740, 590), (130, 590), (130, 160)])
 d.write()
 
 # 22: ERP prices with an effective date
-d = Diagram("22-erp-prices", "Prices with an effective date: captured, held, activated at midnight, reconciled", 1320, 580)
+d = Diagram("22-erp-prices", "Prices with an effective date are captured, held, activated at midnight and reconciled", 1320, 580)
 d.box("erp", "<b>ERP</b><br>future price entered", 40, 80, 170, 80, "db")
 d.box("cnx", "<b>cnx-erp</b><br>change capture", 320, 80, 180, 80)
 d.box("flow", "<b>pricing-flow</b><br>owns the effective date", 600, 80, 260, 80, "accent")
@@ -88,7 +88,7 @@ h(d, "till", "pos", 510, 1000, 1060)
 d.write()
 
 # 23: web order capture
-d = Diagram("23-web-order-capture", "Web order capture: confirmed synchronously, prepared asynchronously", 1320, 520)
+d = Diagram("23-web-order-capture", "A web order is confirmed synchronously and prepared asynchronously", 1320, 520)
 d.box("cust", "<b>Customer</b><br>web shop", 40, 80, 120, 80, "ext")
 d.box("entry", "<b>web-api</b><br>validates, correlates", 260, 80, 200, 80)
 d.box("flow", "<b>sales-flow</b>", 540, 80, 220, 80, "accent")
@@ -107,7 +107,7 @@ h(d, "wms", "whs", 450, 1060, 1140)
 d.write()
 
 # 24: shared item master, before and after
-d = Diagram("24-shared-item-master", "Shared item master: from direct reads of the ERP to one stream of complete items", 1320, 560)
+d = Diagram("24-shared-item-master", "The shared item master moves from direct reads of the ERP to one stream of complete items", 1320, 560)
 d.box("before", "Before", 20, 60, 500, 480, "layer")
 d.box("after", "After", 560, 60, 740, 480, "layer")
 d.box("bw", "<b>Web shop</b>", 50, 110, 130, 60)
@@ -131,7 +131,7 @@ v(d, "items", "ar", 1195, 260, 170, "", **ASYNC)
 d.write()
 
 # 25: onboarding a carrier
-d = Diagram("25-onboarding-a-carrier", "A new carrier: a new source in the existing entry, no new connector", 1320, 540)
+d = Diagram("25-onboarding-a-carrier", "A new carrier is a new source in the existing entry and needs no new connector", 1320, 540)
 d.box("srv", "<b>Carrier file server</b><br>hourly tracking file", 40, 80, 200, 80, "ext")
 d.box("gw", "<b>Outgoing gateway</b><br>declared path", 300, 80, 170, 80)
 d.box("entry", "<b>edi-gateway</b><br>new source: carrier profile<br>carrier format → ShipmentTracking", 610, 70, 290, 100, "accent")
@@ -150,12 +150,12 @@ v(d, "trk", "web", 810, 410, 470, "consumed", **ASYNC)
 d.write()
 
 # 26: a direct access request that was refused
-d = Diagram("26-refused-direct-access", "A refused direct access: the locks refuse, an existing stream serves the need", 1320, 560)
+d = Diagram("26-refused-direct-access", "The locks refuse a direct access and an existing stream serves the need", 1320, 560)
 d.box("svc", "<b>Marketing service</b><br>borrowed database account", 40, 90, 200, 80, "accent")
 d.box("locks", "Locks toward the ERP", 320, 60, 960, 140, "layer")
 d.box("l1", "Outgoing traffic<br>closed by default", 340, 100, 210, 80, parent="1")
 d.box("l2", "ERP address visible<br>to its connectors only", 570, 100, 220, 80)
-d.box("l3", "Single path out:<br>ERP connector identity", 810, 100, 220, 80)
+d.box("l3", "Single path out is the<br>ERP connector identity", 810, 100, 220, 80)
 d.box("l4", "ERP accepts one address<br>and one account", 1050, 100, 210, 80)
 h(d, "svc", "l1", 130, 240, 340, "1 refused", color=RED, dashed=True)
 d.box("cnx", "<b>cnx-erp</b>", 840, 280, 200, 70)
@@ -169,7 +169,7 @@ v(d, "svc", "copy", 140, 170, 410, "4 reads its copy")
 d.write()
 
 # 27: replacing the ERP
-d = Diagram("27-erp-replacement", "Replacing the ERP: connectors rewritten behind unchanged contracts", 1320, 560)
+d = Diagram("27-erp-replacement", "Replacing the ERP means rewriting connectors behind unchanged contracts", 1320, 560)
 d.box("flows", "<b>Business flows</b> · unchanged", 40, 80, 380, 60)
 d.box("entries", "<b>Entries</b> · unchanged", 470, 80, 380, 60)
 d.box("cons", "<b>Event consumers</b> · unchanged", 900, 80, 380, 60)

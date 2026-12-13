@@ -50,7 +50,7 @@ grid(d, "g", [
     ["flow", "sales", "order", "create"],
     ["cnx", "orion", "customer", "read"],
     ["api", "b2b", "order", "receive"],
-    ["no marker: a topic is a fact", "sales", "order", "created"],
+    ["no marker, as a topic is a fact", "sales", "order", "created"],
 ], 40, 70, [220, 220, 220, 220], 64,
     kinds=[["accent", "box", "box", "box"], ["accent", "box", "box", "box"], ["accent", "box", "box", "box"], ["ext", "box", "box", "box"]])
 d.box("n1", "route <b>flow.sales.order.create</b> · operation <b>cnx.orion.customer.read</b> · route <b>api.b2b.order.receive</b> · topic <b>sales.order.created</b>", 40, 420, 880, 50, "text")
@@ -86,7 +86,7 @@ ids = row(d, "r", [("<b>web-api</b>", "box"), ("<b>sales-flow</b>", "accent"), (
 d.box("pol", "<b>Admission policy</b><br>reads the closed list of markers (-api, -gateway, -flow, cnx-) and the allowed directions", 300, 60, 400, 76, "soft")
 d.edge("pol", "r1", via=[(430, 136), (430, 200)], straight=True, color=BLUE, dashed=True)
 d.edge("pol", "r2", via=[(570, 136), (570, 200)], straight=True, color=BLUE, dashed=True)
-d.edge("r2", "r1", "cnx calling a flow: refused", via=[(650, 270), (650, 330), (380, 330), (380, 270)], color=RED, dashed=True)
+d.edge("r2", "r1", "cnx calling a flow is refused", via=[(650, 270), (650, 330), (380, 330), (380, 270)], color=RED, dashed=True)
 d.write()
 
 # 464: N2, what stands in the scope segment
@@ -114,13 +114,13 @@ d.write()
 # 466: N4, a rename in three steps
 d = Diagram("466-naming-n4-rename", "N4 · A rename runs in three steps, like a contract version", 1000, 340)
 row(d, "s", [("<b>1 · Declare</b><br>the new name in the catalog, beside the old one", "box"),
-             ("<b>2 · Serve both</b><br>alias period: double publication, both accesses", "accent"),
+             ("<b>2 · Serve both</b><br>alias period with double publication, both accesses", "accent"),
              ("<b>3 · Retire</b><br>the old name, once its use is at zero", "box")], 40, 80, 280, 110, 40)
-d.box("ex", "Topic rename: <b>erp.item.changed</b> published on old and new topics until every consumer has moved", 40, 240, 920, 50, "text")
+d.box("ex", "In a topic rename, <b>erp.item.changed</b> is published on old and new topics until every consumer has moved", 40, 240, 920, 50, "text")
 d.write()
 
 # 467: N5, the character set every tool accepts
-d = Diagram("467-naming-n5-characters", "N5 · Lowercase ASCII, hyphens and dots: what every tool accepts", 1000, 460)
+d = Diagram("467-naming-n5-characters", "N5 · Lowercase ASCII, hyphens and dots are what every tool accepts", 1000, 460)
 d.box("name", "<b>cnx-orion-sales</b><br>sales.order.created", 380, 180, 240, 90, "accent")
 tools = [("DNS label · 63 characters", 40, 70), ("Kubernetes label value", 40, 190), ("Kafka ACL pattern", 40, 310),
          ("Metric label", 720, 70), ("File system path", 720, 190), ("Git directory", 720, 310)]
@@ -130,7 +130,7 @@ for i, (label, x, y) in enumerate(tools):
         d.edge("name", f"t{i}", via=[(380, 225), (330, 225), (330, y + 32), (280, y + 32)], straight=True)
     else:
         d.edge("name", f"t{i}", via=[(620, 225), (670, 225), (670, y + 32), (720, y + 32)], straight=True)
-d.box("bad", "<b>Cnx_ERP Sales</b> · uppercase, underscore, space: refused by at least one tool", 260, 390, 480, 50, "no")
+d.box("bad", "<b>Cnx_ERP Sales</b> · uppercase, underscore and space, refused by at least one tool", 260, 390, 480, 50, "no")
 d.write()
 
 # 468: N6, from the alert to the owner
@@ -169,13 +169,13 @@ d.write()
 d = Diagram("471-naming-entries", "A new partner is a profile of the entry; a new channel is a new entry", 1000, 470)
 for i, p in enumerate(["Distributor", "Second distributor", "Third distributor"]):
     d.box(f"p{i}", f"<b>{p}</b><br>EDI orders", 40, 70 + i * 100, 220, 70, "ext")
-d.box("edi", "<b>edi-gateway</b><br>one profile per partner: identifiers, variants, quota", 360, 150, 300, 110, "accent")
+d.box("edi", "<b>edi-gateway</b><br>one profile per partner, with identifiers, variants, quota", 360, 150, 300, 110, "accent")
 for i in range(3):
     d.edge(f"p{i}", "edi", via=[(260, 105 + i * 100), (310, 105 + i * 100), (310, 205), (360, 205)], straight=True)
 d.box("b2b", "<b>B2B platform</b><br>own security model", 40, 380, 220, 70, "ext")
 d.box("b2be", "<b>b2b-api</b><br>new channel code b2b", 360, 380, 300, 70)
 d.edge("b2b", "b2be")
-d.box("no", "<b>edi-distributor2-gateway</b><br>one entry per partner: duplicated mapping (A2)", 720, 150, 240, 110, "no")
+d.box("no", "<b>edi-distributor2-gateway</b><br>one entry per partner duplicates the mapping (A2)", 720, 150, 240, 110, "no")
 d.write()
 
 # 472: flows named after the domain, split by process
@@ -197,7 +197,7 @@ d.box("erp", "<b>Orion</b><br>application code orion<br>role code erp", 480, 160
 for i, (label, kind) in enumerate(cn):
     d.box(f"c{i}", label, 40, 70 + i * 100, 300, 76, kind)
     d.edge(f"c{i}", "erp", via=[(340, 108 + i * 100), (420, 108 + i * 100), (420, 208), (480, 208)], straight=True)
-d.box("w", "<b>cnx-atlas</b><br>single connector: short form", 720, 70, 240, 76)
+d.box("w", "<b>cnx-atlas</b><br>short form of a single connector", 720, 70, 240, 76)
 d.box("wms", "<b>Atlas</b> · WMS", 760, 210, 160, 80, "db")
 d.edge("w", "wms")
 d.box("cap", "Connectors carry the application code (orion, atlas), topics the role code (erp, wms), never the product", 40, 380, 920, 40, "text")
@@ -223,8 +223,8 @@ for i, (b, g) in enumerate(zip(bad, good)):
 d.write()
 
 # 476: anatomy of a topic name
-d = Diagram("476-naming-topic-anatomy", "An event topic: source, object, event in the past tense", 960, 360)
-row(d, "s", [("<b>erp</b><br>source: role code of a system, or a domain", "accent"), ("<b>item</b><br>object of the published language", "box"),
+d = Diagram("476-naming-topic-anatomy", "An event topic names its source, its object and an event in the past tense", 960, 360)
+row(d, "s", [("<b>erp</b><br>the source, a system's role code or a domain", "accent"), ("<b>item</b><br>object of the published language", "box"),
              ("<b>changed</b><br>event, past participle", "box")], 40, 80, 280, 90, 20, link=False)
 d.broker("k", 40, 220, 880, 110, [("t1", "erp.item.changed"), ("t2", "sales.order.created"), ("t3", "billing.invoice.issued")])
 d.write()
@@ -323,7 +323,7 @@ d.box("code", "<b>Chain code SAL-012</b> · the same for every execution", 40, 6
 for i, o in enumerate(["first order", "second order", "third order"]):
     d.box(f"e{i}", f"<b>Execution</b> · {o}<br>its own chain identifier", 40 + i * 320, 170, 280, 80, "accent" if i == 0 else "box")
     d.edge("code", f"e{i}", via=[(180 + i * 320, 110), (180 + i * 320, 170)], straight=True)
-d.box("cap", "A trace carries both: the identifier to follow one order, the code to know the chain", 40, 300, 920, 40, "text")
+d.box("cap", "A trace carries both, the identifier to follow one order and the code to know the chain", 40, 300, 920, 40, "text")
 d.write()
 
 # 486: the code survives the components
@@ -391,7 +391,7 @@ d.box("pol", "<b>Admission policy</b><br>labels present, values known", 440, 130
 d.box("cat", "<b>Catalog</b><br>vocabularies", 760, 120, 200, 120, "db")
 d.edge("dep", "pol")
 d.edge("cat", "pol", "reads", via=[(760, 180), (680, 180)], straight=True)
-d.box("no", "Missing label or unknown code: refused, with the rule it breaks", 440, 300, 520, 50, "no")
+d.box("no", "A missing label or unknown code is refused, with the rule it breaks", 440, 300, 520, 50, "no")
 d.edge("pol", "no", via=[(560, 230), (560, 300)], straight=True, color=RED, dashed=True)
 d.write()
 
@@ -408,7 +408,7 @@ d.write()
 
 # 493: fixed by the model, set by the organization
 d = Diagram("493-naming-fixed-and-local", "The model fixes the grammar of names; the organization fills in the vocabularies", 1000, 440)
-d.box("fix", "<b>Fixed by the model</b><br>a visible role, from a closed list of markers<br>two codes per system: instance and role<br>segment order · separators<br>no environment, team, product, version or project<br>topic suffixes .requested .ready .failed .v2 .dlq", 40, 70, 440, 200, "accent")
+d.box("fix", "<b>Fixed by the model</b><br>a visible role, from a closed list of markers<br>two codes per system, instance and role<br>segment order · separators<br>no environment, team, product, version or project<br>topic suffixes .requested .ready .failed .v2 .dlq", 40, 70, 440, 200, "accent")
 d.box("loc", "<b>Set by the organization</b><br>marker words: -api, -gateway, -mcp, -entry<br>application, role, domain, channel, partner codes<br>code lengths · entity qualifier<br>chain code format · repository layout", 520, 70, 440, 200, "soft")
 d.box("name", "<b>cnx-vega-sales</b>", 340, 340, 320, 60)
 d.edge("fix", "name", via=[(260, 270), (260, 370), (340, 370)], straight=True)
@@ -424,7 +424,7 @@ d.box("c2", "<b>cnx-helios-sales</b>", 330, 200, 260, 70)
 d.edge("c1", "e1")
 d.edge("c2", "e2")
 d.box("lf", "<b>sales-fr-flow</b><br>a local process of the French entity", 660, 70, 380, 70)
-d.box("sh", "<b>catalog-flow</b><br>shared: the entity is a field, entity: FR", 660, 200, 380, 70, "accent")
+d.box("sh", "<b>catalog-flow</b><br>shared, so the entity is a field, entity: FR", 660, 200, 380, 70, "accent")
 d.box("no", "<b>cnx-fr-wms</b> · qualifier on the only WMS of the group", 330, 340, 500, 50, "no")
 d.write()
 
@@ -458,7 +458,7 @@ d.write()
 d = Diagram("497-naming-migration", "Legacy names move to the conventions with the changes that touch them", 1100, 340)
 row(d, "m", [("<b>1</b> · Vocabularies declared, new components follow", "accent"), ("<b>2</b> · Legacy components in the catalog with their target names", "box"),
              ("<b>3</b> · Renamed when a change touches them, with an alias period", "box"), ("<b>4</b> · Legacy codes mapped to chain codes", "box")], 40, 90, 230, 120, 33)
-d.box("cap", "Progress: share of components under their target name, reported with the catalog", 40, 260, 1020, 40, "text")
+d.box("cap", "Progress is the share of components under their target name, reported with the catalog", 40, 260, 1020, 40, "text")
 d.write()
 
 # 498: one language for codes
@@ -469,7 +469,7 @@ d.box("cap", "Labels and documentation may stay in the language of the business;
 d.write()
 
 # 499: adoption order
-d = Diagram("499-naming-adoption", "From vocabularies to policies: the order of adoption", 1100, 330)
+d = Diagram("499-naming-adoption", "The order of adoption, from vocabularies to policies", 1100, 330)
 row(d, "a", [("<b>Vocabularies</b><br>with owners", "accent"), ("<b>Qualifier and chain code rules</b>", "box"), ("<b>Linter</b><br>N5 in the pipelines", "box"),
              ("<b>Admission policy</b><br>role markers and codes", "box"), ("<b>Legacy mapped</b><br>rename procedure", "box")], 40, 100, 180, 110, 30)
 d.box("cap", "Each step is done when the catalog shows it, not when a document announces it", 40, 260, 1020, 40, "text")
@@ -527,11 +527,11 @@ d.box("mm", "<b>Replication</b><br>from emea", 410, ys[0] - 10, 200, 90, "soft")
 d.edge("e1", "mm", via=[(340, 150), (380, 150), (380, ys[0] + 35), (410, ys[0] + 35)], straight=True)
 d.edge("mm", "g1", "identity policy", via=[(610, ys[0]), (720, ys[0])], straight=True)
 d.edge("mm", "g2", "default policy", via=[(510, ys[0] + 80), (510, ys[1]), (720, ys[1])], straight=True, dashed=True)
-d.box("res", "crm.customer.changed stays in its region: residency rule in the catalog", 410, 360, 650, 60, "text")
+d.box("res", "crm.customer.changed stays in its region, by a residency rule in the catalog", 410, 360, 650, 60, "text")
 d.write()
 
 # 454: group platform
-d = Diagram("454-naming-group-platform", "A group platform: shared domains, subsidiary namespaces, regional clusters", 1100, 470)
+d = Diagram("454-naming-group-platform", "A group platform with shared domains, subsidiary namespaces and regional clusters", 1100, 470)
 d.box("cl", "integration-emea-prod", 40, 60, 1020, 380, "layer")
 d.box("p", "<b>Platform</b> · kafka, gateway, policies", 20, 50, 980, 56, "soft", "cl")
 d.box("n1", "<b>sales-flows</b><br>shared group domain", 20, 140, 300, 90, "box", "cl")
@@ -553,7 +553,7 @@ d.box("r", "<b>FR-BIL-004</b><br>French e-invoicing regulation", 600, 210, 460, 
 d.write()
 
 # 500: five archetypes
-d = Diagram("500-naming-archetypes", "Five archetypes: what the qualifiers attach to", 1100, 460)
+d = Diagram("500-naming-archetypes", "What the qualifiers attach to in five archetypes", 1100, 460)
 grid(d, "a", [
     ["<b>Archetype</b>", "<b>Qualifier in names</b>", "<b>In labels, data or clusters</b>"],
     ["One country", "none", "nothing to qualify"],
@@ -570,22 +570,22 @@ d = Diagram("501-naming-archetype-single", "A single-country estate needs no qua
 ids = row(d, "s", [("<b>web-api</b>", "box"), ("<b>sales-flow</b>", "accent"), ("<b>cnx-orion-sales</b>", "box")], 40, 90, 220, 70, 60)
 d.box("erp", "<b>ERP</b>", 880, 90, 100, 70, "db")
 d.edge("s2", "erp")
-d.box("cap", "The qualifier arrives with the first thing that differs: a second ERP instance or a local regulation", 40, 210, 920, 50, "text")
+d.box("cap", "The qualifier arrives with the first thing that differs, usually a second ERP instance or a local regulation", 40, 210, 920, 50, "text")
 d.write()
 
 # 502: one global ERP
-d = Diagram("502-naming-archetype-global-erp", "One global ERP: the country travels in the data", 1100, 380)
+d = Diagram("502-naming-archetype-global-erp", "With one global ERP, the country travels in the data", 1100, 380)
 d.box("erp", "<b>Orion</b> · global ERP<br>company codes FR, DE, ES", 40, 80, 240, 100, "db")
 d.box("cnx", "<b>cnx-orion-sales</b>", 340, 100, 200, 60, "accent")
 d.broker("k", 640, 60, 420, 140, [("t", "erp.invoice.issued")])
 d.edge("cnx", "erp")
 d.edge("cnx", "t")
 d.box("key", "company code in the key and a header", 640, 210, 420, 40, "text")
-d.box("reg", "<b>billing-einvoicing-fr-flow</b> · the only country in a name: a regulation", 340, 290, 720, 56)
+d.box("reg", "<b>billing-einvoicing-fr-flow</b> · the only country in a name comes from a regulation", 340, 290, 720, 56)
 d.write()
 
 # 503: subsidiaries with their own systems
-d = Diagram("503-naming-archetype-subsidiaries", "Subsidiaries with their own systems: the qualifier follows each system", 1200, 440)
+d = Diagram("503-naming-archetype-subsidiaries", "Where subsidiaries have their own systems, the qualifier follows each system", 1200, 440)
 d.box("e1", "<b>Vega</b> · ERP FR", 40, 70, 160, 70, "db")
 d.box("e2", "<b>Kepler</b> · ERP acq", 40, 260, 160, 70, "db")
 d.box("c1", "<b>cnx-vega-sales</b>", 250, 75, 240, 60)
@@ -601,17 +601,17 @@ d.edge("t2", "f", via=[(860, ys[1]), (1045, ys[1]), (1045, 260)], straight=True,
 d.write()
 
 # 504: business lines
-d = Diagram("504-naming-archetype-business-lines", "Business lines: separate processes get names, shared ones get fields", 1000, 360)
+d = Diagram("504-naming-archetype-business-lines", "Across business lines, separate processes get names and shared ones get fields", 1000, 360)
 d.box("r", "<b>sales-retail-flow</b><br>stock, card payment", 40, 70, 280, 80, "accent")
 d.box("w", "<b>sales-wholesale-flow</b><br>credit, negotiated prices", 40, 190, 280, 80, "accent")
-d.box("c", "<b>catalog-flow</b><br>shared: businessLine is a field", 420, 130, 280, 80)
+d.box("c", "<b>catalog-flow</b><br>shared, so businessLine is a field", 420, 130, 280, 80)
 d.box("pos", "<b>cnx-pos-retail</b><br>the retail line's own system", 760, 70, 200, 80)
 d.edge("r", "pos", via=[(320, 90), (760, 90)], straight=True)
-d.box("cap", "One qualifier at most: the business line or the entity, as the group manages", 40, 300, 920, 40, "text")
+d.box("cap", "One qualifier at most, the business line or the entity, as the group manages", 40, 300, 920, 40, "text")
 d.write()
 
 # 505: regional hubs
-d = Diagram("505-naming-archetype-regional-hubs", "Regional hubs: regional systems, the same flows, mirrored topics", 1180, 480)
+d = Diagram("505-naming-archetype-regional-hubs", "Regional hubs with regional systems, the same flows and mirrored topics", 1180, 480)
 for i, (r, app) in enumerate([("emea", "orion"), ("apac", "lyra")]):
     y = 60 + i * 200
     d.box(f"h{i}", f"integration-{r}-prod", 40, y, 600, 170, "layer")
@@ -622,7 +622,7 @@ for i, (r, app) in enumerate([("emea", "orion"), ("apac", "lyra")]):
 ys = vbroker(d, "g", 720, 90, 420, [("g0", "emea.sales.order.created"), ("g1", "apac.sales.order.created")], th=56, gap=110, label="Kafka cluster · group")
 d.edge("t0", "g0", "mirrored", via=[(450, 200), (600, 200), (600, ys[0]), (740, ys[0])])
 d.edge("t1", "g1", "mirrored", via=[(450, 400), (680, 400), (680, ys[1]), (740, ys[1])])
-d.box("cap", "Every hub produces the topic: the region alias keeps the two producers apart. Personal data is not mirrored.", 720, 410, 420, 60, "text")
+d.box("cap", "Every hub produces the topic, so the region alias keeps the two producers apart. Personal data is not mirrored.", 720, 410, 420, 60, "text")
 d.write()
 
 
@@ -639,7 +639,7 @@ d.edge("gw", "entry")
 d.edge("entry", "flow")
 d.edge("flow", "cnx", "customer.read", via=[(880, 180), (880, 270)])
 d.edge("cnx", "erp")
-d.box("no1", "-api marks entries only: never <b>cnx-orion-api</b>", 220, 270, 280, 40, "no")
+d.box("no1", "-api marks entries only, never <b>cnx-orion-api</b>", 220, 270, 280, 40, "no")
 d.box("no2", "never <b>erp-api</b> or <b>sap-rest-service</b>", 220, 330, 280, 40, "no")
 d.box("cap", "The version lives in the path and the API product, never in the component name", 540, 380, 660, 30, "cap")
 d.write()

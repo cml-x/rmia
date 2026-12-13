@@ -6,13 +6,13 @@ keywords: ["integration patterns", "enterprise integration patterns", "event-dri
 image: /img/previews/patterns.png
 ---
 
-A processing cannot finish now: it waits for an acknowledgment from a partner, for a date of effect, for an answer from another domain. The business flow persists the wait, gives it a deadline, and decides in advance what happens when the deadline passes.
+A processing cannot finish now because it waits for an acknowledgment from a partner, for a date of effect, or for an answer from another domain. The business flow persists the wait, gives it a deadline, and decides in advance what happens when the deadline passes.
 
 ![A wait recorded by the flow, closed by the awaited fact or acted on at its deadline](/img/diagrams/16-wait-with-a-deadline.drawio.png)
 
 ## Context
 
-![Without the pattern: the wait lives in memory, and a missing answer is never noticed](/img/diagrams/262-wait-context.drawio.png)
+![Without the pattern, the wait lives in memory, and a missing answer is never noticed](/img/diagrams/262-wait-context.drawio.png)
 
 Many effects are not immediate. A price applies on the first of the month. A partner acknowledges a response within two hours, or does not. An extraction started in the ERP takes forty minutes. A naive layered model treats each processing as a call that starts and ends, and has no place for the time in between. That state ends up in memory or in a table no one watches, when it is kept at all.
 
@@ -48,11 +48,11 @@ A wait record holds at least the following.
 | Chain identifier | The chain that sent the response ([F3](/principles/f-governance)) |
 | Status | Open, closed, expired, cancelled |
 
-![The states of a wait: every way out is recorded](/img/diagrams/266-wait-states.drawio.png)
+![In the states of a wait, every way out is recorded](/img/diagrams/266-wait-states.drawio.png)
 
 ## Walking through it
 
-![14:00 to 14:40: the wait is recorded first, then closed by the acknowledgment](/img/diagrams/263-wait-sequence.drawio.png)
+![From 14:00 to 14:40, the wait is recorded first, then closed by the acknowledgment](/img/diagrams/263-wait-sequence.drawio.png)
 
 At 14:00, `sales-flow` sends an order response for order 4711 through `cnx-distributor`.
 
@@ -62,23 +62,23 @@ At 14:00, `sales-flow` sends an order response for order 4711 through `cnx-distr
 
 On another day, no acknowledgment comes.
 
-![16:00, no acknowledgment: the wait expires and its action runs](/img/diagrams/264-wait-expiry.drawio.png)
+![At 16:00, with no acknowledgment, the wait expires and its action runs](/img/diagrams/264-wait-expiry.drawio.png)
 
 4. At 16:00 the flow finds the wait past its deadline. It marks it expired, alerts sales administration and plans a resend through the connector, with a new wait.
 5. At 16:20 the late acknowledgment of the first response arrives. The flow finds an expired wait for it, records that the response was received, and reports the late arrival so that the resend can be cancelled if it has not left yet.
 
 ## Variants
 
-![Four kinds of wait: what is awaited, and what runs at expiry](/img/diagrams/265-wait-kinds.drawio.png)
+![Four kinds of wait, with what is awaited and what runs at expiry](/img/diagrams/265-wait-kinds.drawio.png)
 
 | Kind of wait | Awaited fact | Typical deadline | Typical action at expiry |
 |---|---|---|---|
 | Acknowledgment | A partner confirms receipt | Hours | Alert, then resend |
-| Date of effect | A date arrives (a price, a contract term) | Days to weeks | The fact itself: apply the price |
+| Date of effect | A date arrives (a price, a contract term) | Days to weeks | The fact itself (apply the price) |
 | Result of a long operation | A completion event ([command and event pair](/patterns/command-event-pair)) | Minutes to hours | Alert, then check the operation's status |
 | Answer from another domain | An event from another business flow | Minutes to days | Alert the owner, cancel or escalate |
 
-For a date of effect, reaching the deadline is the normal outcome: the wait expires on purpose and its action applies the change. The record is the same; only the action differs.
+For a date of effect, reaching the deadline is the normal outcome, since the wait expires on purpose and its action applies the change. The record is the same; only the action differs.
 
 ## Failure modes
 
@@ -103,7 +103,7 @@ For a date of effect, reaching the deadline is the normal outcome: the wait expi
 
 ## Consequences
 
-Every suspended processing can be found and explained. The inventory of waits becomes a health indicator of the chains: a growing number of old waits shows a partner or a domain that no longer answers, often days before anyone complains.
+Every suspended processing can be found and explained. The inventory of waits becomes a health indicator of the chains. A growing number of old waits shows a partner or a domain that no longer answers, often days before anyone complains.
 
 The flow becomes stateful, which has a cost. It needs a store for its waits and a check of deadlines that survives restarts. When the format of a wait changes, open waits must be migrated. Long waits make deployments more delicate, since a wait recorded by version 3 of the flow may be resumed by version 5.
 
@@ -128,7 +128,7 @@ In Enterprise Integration Patterns (Hohpe and Woolf), the Process Manager keeps 
 
 ## Example
 
-After sending its order response to a distributor, the sales flow waits for the acknowledgment for two hours at most. If it has not arrived, an alert goes to sales administration and a new sending is planned. See [EDI orders from a distributor](/case-studies/edi-orders-from-a-distributor). A future price is the same pattern with a date of effect: see [ERP prices with an effective date](/case-studies/erp-prices-with-an-effective-date).
+After sending its order response to a distributor, the sales flow waits for the acknowledgment for two hours at most. If it has not arrived, an alert goes to sales administration and a new sending is planned. See [EDI orders from a distributor](/case-studies/edi-orders-from-a-distributor). A future price is the same pattern with a date of effect, described in [ERP prices with an effective date](/case-studies/erp-prices-with-an-effective-date).
 
 ## See also
 

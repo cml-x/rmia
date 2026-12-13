@@ -10,11 +10,11 @@ Sometimes a caller needs the answer now (the stock available when a customer ord
 
 In a model that prefers events, this is the synchronous exception. Done carelessly, it is also where most incidents of an integration estate begin.
 
-![A synchronous request: one direction, decreasing timeouts, one level of retries](/img/diagrams/10-request-through-an-entry.drawio.png)
+![A synchronous request with one direction, decreasing timeouts and one level of retries](/img/diagrams/10-request-through-an-entry.drawio.png)
 
 ## Context
 
-![Without the pattern: every caller reaches the system its own way](/img/diagrams/220-request-context.drawio.png)
+![Without the pattern, every caller reaches the system its own way](/img/diagrams/220-request-context.drawio.png)
 
 Events should carry most exchanges ([C2](/principles/c-circulation)). Not all, though. Sometimes the caller cannot go on without the answer; sometimes a write has to be confirmed before the caller tells its own user it happened. Press "order" and you expect to know whether the order exists. A call centre agent checking a delivery date will not wait for tonight's batch.
 
@@ -24,7 +24,7 @@ Legitimate, yes, and also the most expensive exchanges in the estate. Each ties 
 
 - The caller waits, so every hop adds to its delay, and a slow system makes every caller slow.
 - A system called synchronously by many consumers can be overloaded by their peaks, which it does not control.
-- A write that is retried after a timeout may be applied twice: the first attempt often succeeded, only its answer was lost.
+- A write that is retried after a timeout may be applied twice, because the first attempt often succeeded and only its answer was lost.
 - Retries configured at several levels multiply each other. Three attempts at the connector and three at the mesh make nine calls to a system that is already slow.
 - Timeouts set independently at each hop let an outer component give up while an inner one is still working, so work is done and then thrown away.
 - An answer must be traceable from the caller to the system, or no one can tell where the seconds went.
@@ -53,12 +53,12 @@ Legitimate, yes, and also the most expensive exchanges in the estate. Each ties 
 
 ## Walking through it
 
-![A web order: timeouts decrease from the caller to the system](/img/diagrams/221-request-sequence.drawio.png)
+![On a web order, timeouts decrease from the caller to the system](/img/diagrams/221-request-sequence.drawio.png)
 
 Take a web order. The figures are illustrative; each organization sets its own.
 
 1. The web shop calls `web-api` with a basket and gives up after 4 seconds. The entry checks the basket against its schema, sets the correlation identifier, and calls the route `flow.sales.order.create` of `sales-flow` with a timeout of 3 seconds.
-2. `sales-flow` checks the rules of the process: the customer may order, the items are sold on this channel. It calls `cnx-erp` to read the stock, then to create the order, each call with a timeout of 2 seconds. The order number of the web shop travels as the idempotency key.
+2. `sales-flow` checks the rules of the process, namely that the customer may order and that the items are sold on this channel. It calls `cnx-erp` to read the stock, then to create the order, each call with a timeout of 2 seconds. The order number of the web shop travels as the idempotency key.
 3. `cnx-erp` checks the quota of `sales-flow`, calls the ERP with a timeout of 1.5 seconds and, on a technical error, retries once. If the order number has already been written, it returns the order that exists instead of writing it again.
 4. `sales-flow` publishes `sales.order.created` and answers the entry, which answers the web shop. Preparation in the warehouse, the confirmation e-mail and reporting follow from the event, at their own pace.
 
@@ -75,7 +75,7 @@ Three hops before the system, never more. With the depth fixed, the worst delay 
 
 ## Failure modes
 
-![A lost answer to a write: the retry finds the key and writes nothing](/img/diagrams/223-request-lost-answer.drawio.png)
+![After a lost answer to a write, the retry finds the key and writes nothing](/img/diagrams/223-request-lost-answer.drawio.png)
 
 | What fails | What the pattern does | What a reviewer checks |
 |---|---|---|
@@ -85,7 +85,7 @@ Three hops before the system, never more. With the depth fixed, the worst delay 
 | The request is invalid | The entry rejects it with the reason, and nothing behind it is called | The entry validates against the published schema |
 | The event cannot be published | The write is confirmed but the fact is not announced | The flow publishes from a record kept with the write, or a reconciliation finds the gap |
 
-Watch the last line. A flow that writes, then publishes, can crash in between. Two remedies close the gap: keep the event in the same transaction as the write and publish it afterwards (the transactional outbox), or run a [reconciliation](/principles/e-reliability) that compares orders with `sales.order.created` events.
+Watch the last line. A flow that writes, then publishes, can crash in between. Two remedies close the gap. One keeps the event in the same transaction as the write and publishes it afterwards (the transactional outbox), the other runs a [reconciliation](/principles/e-reliability) that compares orders with `sales.order.created` events.
 
 ## Principles applied
 
@@ -110,10 +110,10 @@ One warning sign deserves a reflex. When the same reference data is read synchro
 
 ![Is a synchronous request the right exchange?](/img/diagrams/224-request-when-not.drawio.png)
 
-- The caller can go on without the answer: publish an event instead.
-- The operation takes longer than a caller can reasonably wait, a few seconds at most: use a [command and event pair](/patterns/command-event-pair).
-- The same data is read again and again by many consumers: distribute it as events and let each keep a copy.
-- Two flows need to talk: they exchange events through the bus, never synchronous calls.
+- When the caller can go on without the answer, publish an event instead.
+- The operation takes longer than a caller can reasonably wait, a few seconds at most. Use a [command and event pair](/patterns/command-event-pair).
+- If the same data is read again and again by many consumers, distribute it as events and let each keep a copy.
+- Two flows need to talk. They exchange events through the bus, never synchronous calls.
 
 ## How to verify
 

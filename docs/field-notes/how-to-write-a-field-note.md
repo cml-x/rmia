@@ -6,7 +6,7 @@ keywords: ["integration architecture", "lessons learned", "field notes"]
 image: /img/previews/field-notes.png
 ---
 
-What happened when the model met a real integration chain? A field note answers that in a page: what was tried, what came of it, and what RMIA should learn. Notes are how the model stays honest. Its principles change on cases, never on opinions, and this is where the cases get written down.
+What happened when the model met a real integration chain? A field note answers that in a page, which says what was tried, what came of it, and what RMIA should learn. Notes are how the model stays honest. Its principles change on cases, never on opinions, and this is where the cases get written down.
 
 ![From the field to the model](/img/diagrams/42-field-note-loop.drawio.png)
 
@@ -28,15 +28,15 @@ Case studies and field notes do different jobs. A case study walks through a who
 
 ## The template
 
-Five sections, always in the same order, each kept short: a good note fits on one screen.
+Five sections, always in the same order, each kept short. A good note fits on one screen.
 
 | Section | What it says |
 |---|---|
 | Context | The organization in general terms (sector, size, number of systems and teams), the chain concerned, and what was at stake |
 | What was tried | The design, the principles it applied, and any derogation |
-| What happened | Facts, with figures where they exist: delays, volumes, incidents, delivery time |
+| What happened | Facts, with figures where they exist, such as delays, volumes, incidents, delivery time |
 | Principles involved | The identifiers (A3, C2, E5) and, for each, whether the case supports it, strains it or contradicts it |
-| What the model should learn | A proposal: nothing, a clarification, a new hard case, a new pattern, or a change of level |
+| What the model should learn | A proposal, which can be nothing, a clarification, a new hard case, a new pattern, or a change of level |
 
 In the front matter go a title that states the lesson, a one-sentence `description`, and the identifiers concerned in `principles`, as in this header:
 
@@ -52,7 +52,7 @@ principles: [E4, C1]
 
 ## An example of the form
 
-Below is an illustrative note, written to show the shape and the level of detail expected; it describes no real organization. Notice how much of it is numbers (forty stores, three retries times two, nine calls, forty minutes, four minutes): that is what lets a maintainer weigh the lesson.
+Below is an illustrative note, written to show the shape and the level of detail expected; it describes no real organization. Notice how much of it is numbers (forty stores, three retries times two, nine calls, forty minutes, four minutes). That is what lets a maintainer weigh the lesson.
 
 > **Context.** A retailer with forty stores and a web shop; one ERP, one WMS, six integration teams. The web order chain follows the model, with retries configured both in the service mesh and in the ERP connector.
 >
@@ -60,7 +60,7 @@ Below is an illustrative note, written to show the shape and the level of detail
 >
 > **What happened.** During the first day of the sales, the ERP slowed down. Each slow call produced up to nine calls. The ERP stopped answering for forty minutes. After the retries were removed from the mesh, the same load at the next peak caused a slowdown of four minutes and no outage.
 >
-> **Principles involved.** [E4](/principles/e-reliability) is supported: retries at one level only. [C1](/principles/c-circulation) is supported: the single direction made it easy to see where retries could be.
+> **Principles involved.** [E4](/principles/e-reliability) is supported, with retries at one level only. [C1](/principles/c-circulation) is supported, since the single direction made it easy to see where retries could be.
 >
 > **What the model should learn.** Add to E4 a verification: the effective number of attempts on each path is computed from all configured retries, and must equal the number the connector owner expects.
 

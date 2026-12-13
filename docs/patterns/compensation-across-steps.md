@@ -6,13 +6,13 @@ keywords: ["integration patterns", "enterprise integration patterns", "event-dri
 image: /img/previews/patterns.png
 ---
 
-Reserve the stock in the WMS, create the order in the ERP, take the payment with the provider: three systems, three commits, no shared transaction. If the payment fails, the reservation and the order are already real and have to be undone. Who undoes them? The business flow, because it alone knows the sequence. Connectors retry what is technically transient and then report; they never decide.
+Reserving the stock in the WMS, creating the order in the ERP and taking the payment with the provider involve three systems and three commits, with no shared transaction. If the payment fails, the reservation and the order are already real and have to be undone. Who undoes them? The business flow, because it alone knows the sequence. Connectors retry what is technically transient and then report; they never decide.
 
-![Compensation: the steps already done are undone in reverse order by the flow](/img/diagrams/17-compensation.drawio.png)
+![In a compensation, the flow undoes the steps already done in reverse order](/img/diagrams/17-compensation.drawio.png)
 
 ## Context
 
-![Without the pattern: a process that fails halfway leaves effects behind](/img/diagrams/269-compensation-context.drawio.png)
+![Without the pattern, a process that fails halfway leaves effects behind](/img/diagrams/269-compensation-context.drawio.png)
 
 Stop a multi-system sequence halfway and it leaves debris. Stock stays reserved for an order that never came to exist; an order waits for an invoice nobody will issue; a customer is charged for an order that was refused. Distributed transactions would prevent this in theory. In practice an ERP, a WMS and a payment provider rarely agree on one (and where they do, every system holds its locks for as long as the slowest participant takes). So the model lets each system commit its own step. What it then requires is one component that remembers which steps went through and knows the inverse of each. Since that is knowledge about the business sequence, not about any system's format, it sits in the business flow ([A1](/principles/a-separation-of-responsibilities)).
 
@@ -21,7 +21,7 @@ Stop a multi-system sequence halfway and it leaves debris. Stock stays reserved 
 - Only the flow knows that a stock reservation must be released when billing fails.
 - Only the connector knows whether an error of its system is transient.
 - Retries at several levels multiply each other and overload the system ([E4](/principles/e-reliability)).
-- Some effects cannot be undone: a parcel shipped, an e-mail sent, a payment captured and settled. They need a business answer (a return, a credit note, an apology), never a technical rollback.
+- Some effects cannot be undone, such as a parcel shipped, an e-mail sent, or a payment captured and settled. They need a business answer (a return, a credit note, an apology), never a technical rollback.
 - A compensation can itself fail, and must not be lost.
 - Between a step and its compensation, other components may see a state that will be undone.
 
@@ -42,12 +42,12 @@ Stop a multi-system sequence halfway and it leaves debris. Stock stays reserved 
 
 ## Walking through it
 
-![A web order whose payment fails: the steps done are undone in reverse order](/img/diagrams/270-compensation-sequence.drawio.png)
+![When the payment of a web order fails, the steps done are undone in reverse order](/img/diagrams/270-compensation-sequence.drawio.png)
 
 Take a web order for three items, arriving at `sales-flow`.
 
-1. The flow asks `cnx-wms` to reserve the three items. The WMS returns reservation R-881. The flow records the step: reserved, R-881.
-2. The flow asks `cnx-erp` to create the order. The ERP returns order 4711. The flow records the step: created, 4711.
+1. The flow asks `cnx-wms` to reserve the three items. The WMS returns reservation R-881. The flow records the step as reserved, R-881.
+2. The flow asks `cnx-erp` to create the order. The ERP returns order 4711. The flow records the step as created, 4711.
 3. The flow asks `cnx-payment` to take the payment. The provider answers with a timeout. The connector retries once, gets a second timeout, and reports a technical failure to the flow.
 4. The flow decides that the process has failed. It reads its recorded steps in reverse order.
 5. It asks `cnx-erp` to cancel order 4711. Cancelling an order already cancelled returns success, so the request can be repeated safely.
@@ -58,9 +58,9 @@ Should step 6 fail, the release lands in the error queue of `sales-flow` carryin
 
 Blocked stock is a nuisance a person can see in `sales-flow`'s error queue; forgotten stock is a silent inventory error.
 
-Step 3 hides the hard case. A timeout says nothing about what the provider did: the money may have moved and only the answer got lost. Two designs hold up. Either the flow sends a refund request that the provider accepts even when no payment exists, or it asks for the payment status before deciding anything. Which one applies depends on the provider's API, and the flow's design has to say it.
+Step 3 hides the hard case. A timeout says nothing about what the provider did, since the money may have moved and only the answer got lost. Two designs hold up. Either the flow sends a refund request that the provider accepts even when no payment exists, or it asks for the payment status before deciding anything. Which one applies depends on the provider's API, and the flow's design has to say it.
 
-![A timeout on a payment: the step may have happened](/img/diagrams/273-compensation-lost-answer.drawio.png)
+![After a timeout on a payment, the step may have happened](/img/diagrams/273-compensation-lost-answer.drawio.png)
 
 ## Variants
 
@@ -82,7 +82,7 @@ Inside a domain the model prefers orchestration; between domains, choreography. 
 | A step fails after earlier steps succeeded | The flow runs the inverse actions in reverse order | Each step has a documented inverse action |
 | The flow crashes during compensation | It resumes from its recorded steps; inverse actions are idempotent | Steps are persisted; inverse actions tested twice in a row |
 | A compensation fails | It goes to the error queue with an alert | No compensation error is only logged ([E3](/principles/e-reliability)) |
-| A connector retries, and so does the flow | Not allowed: retries live in the connector only | Retry settings exist in connectors only ([E4](/principles/e-reliability)) |
+| A connector retries, and so does the flow | Not allowed, because retries live in the connector only | Retry settings exist in connectors only ([E4](/principles/e-reliability)) |
 | The answer of a step is lost (timeout) | The flow treats the step as possibly done | The inverse action tolerates a step that did not happen |
 | A step cannot be undone | The flow runs a business action instead | The design states what the process becomes in that case |
 
@@ -103,7 +103,7 @@ Every run ends in a known state, completed or compensated, with the intermediate
 
 None of this is free. An inverse action has to be designed with the business and tested as seriously as the step it reverses, for every step. The systems must also expose the undo operations (cancel, release, refund). Some packaged systems simply don't, and then the pattern needs a workaround before it needs code.
 
-And there is a window. Between a step and its compensation, other components can observe a state that is about to disappear: an order visible for a few seconds, a stock level briefly too low. Where even that window is unacceptable, Q2 of [Limits, trade-offs and open questions](/model/limits-and-open-questions) takes over.
+And there is a window. Between a step and its compensation, other components can observe a state that is about to disappear, such as an order visible for a few seconds or a stock level briefly too low. Where even that window is unacceptable, Q2 of [Limits, trade-offs and open questions](/model/limits-and-open-questions) takes over.
 
 ## When not to use it
 

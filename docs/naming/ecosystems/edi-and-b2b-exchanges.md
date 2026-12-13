@@ -7,7 +7,7 @@ keywords: ["naming conventions", "integration naming", "Kafka topic naming", "Ap
 image: /img/previews/naming.png
 ---
 
-EDI brings names of its own, older than any integration platform and fixed by standards and by partners: message types such as ORDERS or 850, interchange references, AS2 identifiers, GLNs. They cannot be renamed, and they should not leak into the rest of the estate either. So the convention draws a line. Standard names are kept as they are on the partner side of `edi-gateway` and of the partner's connector; past that line, the estate speaks its published language and names things with the rules of [N1 to N7](/naming/naming-rules).
+EDI brings names of its own, older than any integration platform and fixed by standards and by partners, among them message types such as ORDERS or 850, interchange references, AS2 identifiers and GLNs. They cannot be renamed, and they should not leak into the rest of the estate either. So the convention draws a line. Standard names are kept as they are on the partner side of `edi-gateway` and of the partner's connector; past that line, the estate speaks its published language and names things with the rules of [N1 to N7](/naming/naming-rules).
 
 ![Standard EDI names stay on the partner side; the estate names what crosses the entry](/img/diagrams/516-edi-overview.drawio.png)
 
@@ -22,11 +22,11 @@ EDI brings names of its own, older than any integration platform and fixed by st
 | Folder | `/<partner>/<direction>/<message type>/` | `/distributor/in/ORDERS/` |
 | File | `<partner>_<message type>_<timestamp>_<sequence>.<ext>` | `distributor_ORDERS_20261204T0812Z_000417.edi` |
 
-EDI teams call the component that receives interchanges a gateway, whatever the transport (SFTP, FTPS, AS2, OFTP2, a VAN mailbox), and the catalog uses their word as the entry marker of this ecosystem ([N1](/naming/naming-rules#n1--the-name-states-the-role)). It still plays the role of an entry: it translates the standard into the published language and makes no business decision. An organization that names its EDI channel `b2b` writes `b2b-gateway`; when the same partners also call an HTTP API, `b2b-api` stands beside it, one entry per format.
+EDI teams call the component that receives interchanges a gateway, whatever the transport (SFTP, FTPS, AS2, OFTP2, a VAN mailbox), and the catalog uses their word as the entry marker of this ecosystem ([N1](/naming/naming-rules#n1--the-name-states-the-role)). It still plays the role of an entry, which translates the standard into the published language and makes no business decision. An organization that names its EDI channel `b2b` writes `b2b-gateway`; when the same partners also call an HTTP API, `b2b-api` stands beside it, one entry per format.
 
 ## Partner codes
 
-Each trading partner gets one code in the partner vocabulary of the catalog, in the same lowercase ASCII as every other code ([N5](/naming/naming-rules#n5--a-name-is-lowercase-ascii-and-fits-the-narrowest-platform)). What the code names is the business relationship: `distributor`, `carrier-north`. It is what appears in profiles, folders, file names, connector names and dashboards. The identifiers that standards and networks require (a GLN, a DUNS number, the partner's AS2 identifier, its EDI interchange identifier with its qualifier) are attributes of the partner in the catalog. They are long, numeric and sometimes several per partner; a GLN in a folder name or a connector name would be unreadable at 3 a.m. and wrong on the day the partner adds a second location. In the catalog, the code maps to all of them, and the entry's profile uses the mapping to recognise an incoming interchange.
+Each trading partner gets one code in the partner vocabulary of the catalog, in the same lowercase ASCII as every other code ([N5](/naming/naming-rules#n5--a-name-is-lowercase-ascii-and-fits-the-narrowest-platform)). What the code names is the business relationship, as in `distributor` or `carrier-north`. It is what appears in profiles, folders, file names, connector names and dashboards. The identifiers that standards and networks require (a GLN, a DUNS number, the partner's AS2 identifier, its EDI interchange identifier with its qualifier) are attributes of the partner in the catalog. They are long, numeric and sometimes several per partner; a GLN in a folder name or a connector name would be unreadable at 3 a.m. and wrong on the day the partner adds a second location. In the catalog, the code maps to all of them, and the entry's profile uses the mapping to recognise an incoming interchange.
 
 What if a partner is a group with several subsidiaries trading separately? Each trading relationship gets its code (`distributor-fr`, `distributor-de`) when contracts, message variants or contacts differ; one code with several identifiers when they do not.
 
@@ -44,7 +44,7 @@ Outgoing messages leave through a connector, because the partner, seen from the 
 
 Message types keep the names of their standard: EDIFACT `ORDERS`, `ORDRSP`, `DESADV`, `INVOIC`; X12 `850`, `855`, `856`, `810`. They appear in profiles, folder names, file names and mappings, exactly as partners and EDI tools write them, in uppercase for EDIFACT. Translating `ORDERS` into `orders` in a folder name would make every partner support ticket a small translation exercise.
 
-Inside the estate, the entry publishes in the published language, and the event is named like any other ([Naming Kafka topics, consumer groups and schemas](/naming/ecosystems/kafka-topics-and-consumer-groups)). The channel is the source, because the fact that a file arrived is the entry's: `edi.orders.received` carries the reference of an ORDERS interchange as well as an 850 from an American customer. Partners using two standards for the same business document lead to one event, never two.
+Inside the estate, the entry publishes in the published language, and the event is named like any other ([Naming Kafka topics, consumer groups and schemas](/naming/ecosystems/kafka-topics-and-consumer-groups)). The channel is the source, because the fact that a file arrived is the entry's. `edi.orders.received` carries the reference of an ORDERS interchange as well as an 850 from an American customer. Partners using two standards for the same business document lead to one event, never two.
 
 | EDIFACT | X12 | Direction | Name in the estate |
 |---|---|---|---|
@@ -53,15 +53,15 @@ Inside the estate, the entry publishes in the published language, and the event 
 | `DESADV` | `856` | Out or in | operation `despatch-advice.send`, or event `edi.despatch-advices.received` |
 | `INVOIC` | `810` | Out or in | operation `invoice.send`, or event `edi.invoices.received` |
 
-The names of the last two rows are illustrative: each follows the pattern, and a domain that introduces them records the exact object name in its published language.
+The names of the last two rows are illustrative. Each follows the pattern, and a domain that introduces them records the exact object name in its published language.
 
 ![EDIFACT and X12 names map to one event or one operation of the estate](/img/diagrams/519-edi-message-types.drawio.png)
 
 ## Folders, file names and references
 
-On a file server or an SFTP drop, folders follow `/<partner>/<direction>/<message type>/`, with `in` and `out` as the only two directions: `/distributor/in/ORDERS/`, `/distributor/out/ORDRSP/`. A partner sees only its own tree, which matches the access rule of the server.
+On a file server or an SFTP drop, folders follow `/<partner>/<direction>/<message type>/`, with `in` and `out` as the only two directions, for example `/distributor/in/ORDERS/` and `/distributor/out/ORDRSP/`. A partner sees only its own tree, which matches the access rule of the server.
 
-Files written by the estate are named `<partner>_<message type>_<timestamp>_<sequence>.<ext>`: `distributor_ORDRSP_20261204T0815Z_000418.edi`. Timestamps are UTC in ISO 8601 basic form, so that names sort in time order in any listing, and the sequence is the interchange control reference of the file, zero-padded. Files received keep the partner's name, whatever it is; the estate never relies on an incoming name, since the same file can come back as `orders-0412-retry.edi` ([File ingestion by reference](/patterns/file-ingestion-by-reference)). Its fingerprint identifies it.
+Files written by the estate are named `<partner>_<message type>_<timestamp>_<sequence>.<ext>`, as in `distributor_ORDRSP_20261204T0815Z_000418.edi`. Timestamps are UTC in ISO 8601 basic form, so that names sort in time order in any listing, and the sequence is the interchange control reference of the file, zero-padded. Files received keep the partner's name, whatever it is; the estate never relies on an incoming name, since the same file can come back as `orders-0412-retry.edi` ([File ingestion by reference](/patterns/file-ingestion-by-reference)). Its fingerprint identifies it.
 
 Interchange control references (UNB of EDIFACT, ISA of X12) are numbers, generated per partner and per direction, and logged with the chain identifier. They are references for the partner, used in its support calls; the catalog and the logs carry them beside the estate's names.
 
@@ -69,7 +69,7 @@ Interchange control references (UNB of EDIFACT, ISA of X12) are numbers, generat
 
 ## Over AS2 and B2B networks
 
-AS2 brings two more names per relationship: the AS2 identifier of the estate and that of the partner. The estate's own identifier is chosen once per legal sender (the group, or each subsidiary that trades in its own name), and the partner's identifier is an attribute of the partner. Neither appears in the names of components. Through a B2B network, the network's mailbox identifiers play the same part. Whatever the provider's product is called, the connector is `cnx-b2b-network` ([N2](/naming/naming-rules#n2--the-scope-is-a-domain-a-system-or-a-channel)); changing provider then changes a configuration and a contract, while names stay.
+AS2 brings two more names per relationship, the AS2 identifier of the estate and that of the partner. The estate's own identifier is chosen once per legal sender (the group, or each subsidiary that trades in its own name), and the partner's identifier is an attribute of the partner. Neither appears in the names of components. Through a B2B network, the network's mailbox identifiers play the same part. Whatever the provider's product is called, the connector is `cnx-b2b-network` ([N2](/naming/naming-rules#n2--the-scope-is-a-domain-a-system-or-a-channel)); changing provider then changes a configuration and a contract, while names stay.
 
 ## Regions, subsidiaries and e-invoicing
 
@@ -77,7 +77,7 @@ Large groups often run an EDI hub per region, with partners attached to the hub 
 
 A subsidiary trading in its own name has its own AS2 identifier and interchange identifiers, held in the profile. It gets its own entry only when its channel differs, for example a subsidiary whose partners send a national EDI standard that no other part of the group receives.
 
-Country e-invoicing schemes are a case of their own. Italy routes B2B invoices through the national exchange system (the SdI), and France moves to mandatory electronic invoicing through certified platforms. These are separate channels with their own formats, identifiers and legal rules, and they change for reasons of their own. Under [N2](/naming/naming-rules#n2--the-scope-is-a-domain-a-system-or-a-channel), the process that differs gets the qualifier: `billing-einvoicing-it-flow` and `billing-einvoicing-fr-flow`, a connector per platform (`cnx-sdi`, `cnx-einvoicing-fr`), and events such as `billing.einvoice.accepted` whose payload carries the country.
+Country e-invoicing schemes are a case of their own. Italy routes B2B invoices through the national exchange system (the SdI), and France moves to mandatory electronic invoicing through certified platforms. These are separate channels with their own formats, identifiers and legal rules, and they change for reasons of their own. Under [N2](/naming/naming-rules#n2--the-scope-is-a-domain-a-system-or-a-channel), the process that differs gets the qualifier. That gives `billing-einvoicing-it-flow` and `billing-einvoicing-fr-flow`, a connector per platform (`cnx-sdi`, `cnx-einvoicing-fr`), and events such as `billing.einvoice.accepted` whose payload carries the country.
 
 | Situation | Names | Where the region or entity is |
 |---|---|---|

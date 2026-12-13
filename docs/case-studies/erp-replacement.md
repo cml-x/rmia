@@ -1,7 +1,7 @@
 ---
 title: Replacing the ERP
 sidebar_position: 9
-description: "Why replacing the ERP in an estate built on the model touches only its connectors, and where it stays hard: meaning, migration, old accesses."
+description: "Why replacing the ERP in an estate built on the model touches only its connectors, and why meaning, migration and old accesses stay hard."
 keywords: ["integration case study", "ERP integration", "EDI integration", "integration architecture"]
 image: /img/previews/case-studies.png
 ---
@@ -35,7 +35,7 @@ Why such a gap between the rows? Three principles, applied for years before anyo
 | Element | Changes | Why |
 |---|---|---|
 | `cnx-erp-sales`, `cnx-erp-stock`, `cnx-erp-finance` | Rewritten | They speak to the new ERP |
-| Their contracts: operations, streams, schemas | Kept | They are expressed in the published language, never in the format of the ERP |
+| Their contracts (operations, streams, schemas) | Kept | They are expressed in the published language, never in the format of the ERP |
 | Business flows | No | They never knew the format of the ERP |
 | Entries | No | They translate external formats into published languages |
 | Consumers of events | No | They read the same streams in the same language |
@@ -59,7 +59,7 @@ Why such a gap between the rows? Three principles, applied for years before anyo
 
 ## Where it is still hard
 
-- **Meaning, not only form.** A field with the same name may mean something slightly different in the new ERP: an amount that includes tax where it used to exclude it. Contract tests check form; a change of meaning needs explicit tests of values. This is Q9 of [the open questions](/model/limits-and-open-questions).
+- **Meaning, not only form.** A field with the same name may mean something slightly different in the new ERP, such as an amount that includes tax where it used to exclude it. Contract tests check form; a change of meaning needs explicit tests of values. This is Q9 of [the open questions](/model/limits-and-open-questions).
 - **Data migration.** Moving the history of the old ERP to the new one is a project of its own, outside the integration model.
 - **Historical direct accesses.** Any direct access that was never moved behind a connector must be found and rewritten. The inventory of historical accesses ([single access point to a core system](/patterns/single-access-to-a-core-system)) is what makes them known in advance.
 

@@ -9,7 +9,7 @@ image: /img/previews/principles.png
 
 Five principles set how data moves between components: which calls are allowed, when a call is justified at all, and what an event or a large document carries. They keep the graph of dependencies readable, so that a failure stays where it starts and the delay of a chain can be calculated.
 
-![The five principles of family C on one chain: calls in one direction, events by default, documents by reference, no loop](/img/diagrams/115-c-family-overview.drawio.png)
+![The five principles of family C on one chain, with calls in one direction, events by default, documents by reference and no loop](/img/diagrams/115-c-family-overview.drawio.png)
 
 | Id | Principle | Level |
 |---|---|---|
@@ -19,7 +19,7 @@ Five principles set how data moves between components: which calls are allowed, 
 | C4 | Large volumes travel by reference | must |
 | C5 | No event loop | must |
 
-Two modes of exchange coexist. A synchronous call holds the caller until the answer comes: it is simple to write and to read, and it couples the caller to the availability and the speed of everything behind it. An asynchronous exchange through events lets the producer go on without waiting: it decouples components in time, and it requires the consumer to handle facts that arrive later, twice or out of order. The principles of this family say where each mode belongs and how to keep each one from turning against the estate.
+Two modes of exchange coexist. A synchronous call holds the caller until the answer comes. It is simple to write and to read, and it couples the caller to the availability and the speed of everything behind it. An asynchronous exchange through events lets the producer go on without waiting, which decouples components in time and requires the consumer to handle facts that arrive later, twice or out of order. The principles of this family say where each mode belongs and how to keep each one from turning against the estate.
 
 ![The arcs allowed for synchronous calls, and the arcs forbidden](/img/diagrams/02-synchronous-direction.drawio.png)
 
@@ -31,9 +31,9 @@ Two modes of exchange coexist. A synchronous call holds the caller until the ans
 
 ### Why
 
-A synchronous call makes the caller depend on the callee for as long as the call lasts. When calls can go in any direction, the dependencies form a graph with cycles: a flow calls a connector that calls another flow that calls the first connector. A slowdown anywhere then spreads everywhere, timeouts trigger retries that add load where it hurts most, and no one can say what the total delay of a request will be.
+A synchronous call makes the caller depend on the callee for as long as the call lasts. When calls can go in any direction, the dependencies form a graph with cycles, in which a flow calls a connector that calls another flow that calls the first connector. A slowdown anywhere then spreads everywhere, timeouts trigger retries that add load where it hurts most, and no one can say what the total delay of a request will be.
 
-With a single direction, the graph of synchronous dependencies has no cycle and a bounded depth: at most entry, flow, connector, system. The delay of a chain is the sum of known delays, and each level can give up before the level above it does, so that errors are handled instead of timing out at the top.
+With a single direction, the graph of synchronous dependencies has no cycle and a bounded depth of at most entry, flow, connector, system. The delay of a chain is the sum of known delays, and each level can give up before the level above it does, so that errors are handled instead of timing out at the top.
 
 ### What it looks like
 
@@ -53,7 +53,7 @@ The sales flow calls the pricing flow to get a price; the pricing flow calls the
 ### Hard cases
 
 - A flow needs logic that another flow owns. It does not call that flow synchronously. Either the logic is published as facts (the pricing flow publishes active prices, the sales flow keeps a copy), or the request goes through an event and the answer comes back as another event.
-- An entry that only routes to one connector, with no rule in between, looks like it does not need a flow. The flow is still there, even if it is thin: it is where the rule will live when one appears, and it keeps the entry from knowing the system.
+- An entry that only routes to one connector, with no rule in between, looks like it does not need a flow. The flow is still there, even if it is thin, because it is where the rule will live when one appears, and it keeps the entry from knowing the system.
 - Calls inside a component (between the classes or the routes of one flow) are not concerned. C1 governs calls between components.
 
 ### How to verify
@@ -70,7 +70,7 @@ The sales flow calls the pricing flow to get a price; the pricing flow calls the
 
 ### Why
 
-Each synchronous dependency makes the availability of the caller depend on that of the callee. A domain that calls three other domains synchronously is available only when all four are. Events cut that chain: the producer publishes, the consumer processes when it can, and an outage of one side delays the exchange without stopping the other.
+Each synchronous dependency makes the availability of the caller depend on that of the callee. A domain that calls three other domains synchronously is available only when all four are. Events cut that chain. The producer publishes, the consumer processes when it can, and an outage of one side delays the exchange without stopping the other.
 
 Events also take load off master systems. When ten consumers read the item master in the ERP for each order, the ERP carries the traffic of all ten. When the ERP connector publishes each change once and each consumer keeps a copy, the ERP carries one read per change.
 
@@ -78,7 +78,7 @@ Events also take load off master systems. When ten consumers read the item maste
 
 | Justified synchronous call | Should be asynchronous |
 |---|---|
-| The customer waits for the order confirmation: the stock is checked and the order created synchronously | The warehouse preparation, which the customer does not wait for |
+| The customer waits for the order confirmation, so the stock is checked and the order created synchronously | The warehouse preparation, which the customer does not wait for |
 | A payment authorization the checkout cannot proceed without | The update of the loyalty points after the payment |
 | A live stock read for a scarce item | The item description, read again for every order |
 
@@ -88,13 +88,13 @@ The sales flow calls the WMS synchronously to create the preparation before conf
 
 ### Hard cases
 
-- Some processes need immediate consistency: a payment, the reservation of the last unit of a scarce item. They stay synchronous, and [Q2](/model/limits-and-open-questions) asks whether the model treats them explicitly enough.
+- Some processes need immediate consistency, such as a payment or the reservation of the last unit of a scarce item. They stay synchronous, and [Q2](/model/limits-and-open-questions) asks whether the model treats them explicitly enough.
 - A synchronous read can be replaced by a copy only if the copy is fresh enough. For data that changes every second, a live read may be the only honest answer.
 - Asynchronous exchanges accept that consumers are temporarily behind. [E6](/principles/e-reliability) measures how far behind they are.
 
 ### How to verify
 
-- Each synchronous dependency carries its justification in the catalog: why the caller cannot go on without the answer.
+- Each synchronous dependency carries its justification in the catalog, which says why the caller cannot go on without the answer.
 - A repeated synchronous read of reference data is reported by the observed map of calls.
 
 ## C3 · Publish complete facts
@@ -125,7 +125,7 @@ The ERP connector publishes notifications with the item code only. At the start 
 
 ### Hard cases
 
-- Very large objects (a product with hundreds of images) are carried partially: the event holds the useful state and references the heavy parts, which consumers fetch only if they need them ([C4](#c4--large-volumes-travel-by-reference)).
+- Very large objects (a product with hundreds of images) are carried partially. The event holds the useful state and references the heavy parts, which consumers fetch only if they need them ([C4](#c4--large-volumes-travel-by-reference)).
 - Sensitive fields may be left out of a widely read event and published in a separate stream with restricted access.
 - "Useful state" is decided by the producer with its consumers. It is reviewed when the schema is published, and grows compatibly ([B3](/principles/b-contracts-and-data)).
 
@@ -142,7 +142,7 @@ The ERP connector publishes notifications with the item code only. At the start 
 
 ### Why
 
-An event bus is built for many small messages. A fifty-megabyte message slows down every consumer of the partition it sits in, and it is often rejected by size limits. A file split into thousands of messages loses its unity: no one can tell whether all the lines arrived, or replay the file as it was received.
+An event bus is built for many small messages. A fifty-megabyte message slows down every consumer of the partition it sits in, and it is often rejected by size limits. A file split into thousands of messages loses its unity, so no one can tell whether all the lines arrived, or replay the file as it was received.
 
 Stored apart, the file keeps its integrity. The message that announces it is small; its fingerprint proves that the file read is the file received; and the stored file can be replayed, audited and compared with what the partner says it sent.
 
@@ -177,7 +177,7 @@ A month of deliveries is published line by line on the bus. The billing flow con
 
 ### Why
 
-C1 removes synchronous cycles, and that is visible: a cycle of calls fails fast. Events allow another kind of cycle, which fails slowly. A publishes a change, B applies it in the system of A, the connector of A detects that write and publishes it again, and B applies it again. Each turn is correct on its own. Together, they produce an endless stream of events that look legitimate, and the loop stays invisible until a queue or a system saturates.
+C1 removes synchronous cycles, and that is visible, because a cycle of calls fails fast. Events allow another kind of cycle, which fails slowly. A publishes a change, B applies it in the system of A, the connector of A detects that write and publishes it again, and B applies it again. Each turn is correct on its own. Together, they produce an endless stream of events that look legitimate, and the loop stays invisible until a queue or a system saturates.
 
 ### What it looks like
 
@@ -193,7 +193,7 @@ The CRM and the ERP both hold the customer address. A change in the CRM is appli
 
 ### Hard cases
 
-- Two systems that both hold the same data are already a warning: [B4](/principles/b-contracts-and-data) wants one master. When both must be written, one of them is master and the other is a copy written by its connector, which does not publish writes it made.
+- Two systems that both hold the same data are already a warning, since [B4](/principles/b-contracts-and-data) wants one master. When both must be written, one of them is master and the other is a copy written by its connector, which does not publish writes it made.
 - Timestamps and technical fields that change on every write must be ignored when comparing states.
 - Loops can cross several domains and take hours per turn. Chain identifiers ([F3](/principles/f-governance)) make them visible.
 

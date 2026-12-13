@@ -2,7 +2,7 @@
 from drawing import BLUE, INK, RED, Diagram
 
 # 10: a synchronous request through an entry, a flow and a connector
-d = Diagram("10-request-through-an-entry", "A synchronous request: one direction, decreasing timeouts, one level of retries", 1320, 540)
+d = Diagram("10-request-through-an-entry", "A synchronous request with one direction, decreasing timeouts and one level of retries", 1320, 540)
 ROW = [("caller", "<b>Caller</b><br>web shop", 40, 170, "ext"), ("entry", "<b>web-api</b><br>entry", 290, 200, "box"),
        ("flow", "<b>sales-flow</b><br>business flow", 570, 200, "accent"), ("cnx", "<b>cnx-erp</b><br>connector", 850, 200, "box")]
 for k, label, x, w, kind in ROW:
@@ -26,7 +26,7 @@ d.edge("bus", "log", "consumes at its own pace", via=[(1000, 475), (1185, 475), 
 d.write()
 
 # 11: reference data distributed as complete events, with local copies and reconciliation
-d = Diagram("11-reference-data-by-events", "Reference data: one producer, complete events, a local copy per consumer", 1320, 600)
+d = Diagram("11-reference-data-by-events", "Reference data from one producer, as complete events, with a local copy per consumer", 1320, 600)
 d.box("erp", "<b>ERP</b><br>master of items", 40, 270, 140, 80, "db")
 d.box("cnx", "<b>cnx-erp</b><br>detects each change", 230, 278, 190, 64, "accent")
 d.broker("kafka", 470, 210, 240, 190, [])
@@ -46,19 +46,19 @@ d.edge("c3", "erp", "no direct read", via=[(900, 474), (900, 540), (110, 540), (
 d.write()
 
 # 12: a file detected complete, deduplicated, stored, and processed by reference
-d = Diagram("12-file-ingestion-by-reference", "File ingestion: complete, once, by reference, line by line", 1320, 560)
+d = Diagram("12-file-ingestion-by-reference", "A file ingested complete, once, by reference and line by line", 1320, 560)
 d.box("partner", "<b>Distributor</b><br>drops EDI files", 40, 110, 160, 64, "ext")
 d.box("folder", "<b>Drop folder</b><br>marker file when complete", 260, 110, 180, 64)
 d.box("entry", "<b>edi-gateway</b><br>fingerprint, store, publish", 500, 110, 200, 64, "accent")
 d.broker("kafka", 760, 64, 320, 136, [])
 d.box("bus", "topic <b>edi.orders.received</b><br>reference + fingerprint", 10, 50, 300, 70, "topic", "kafka")
 d.box("store", "<b>File storage</b>", 540, 255, 160, 80, "db")
-d.box("dup", "Same fingerprint: ignored, logged", 260, 266, 180, 56, "ext")
+d.box("dup", "Same fingerprint, ignored and logged", 260, 266, 180, 56, "ext")
 d.box("flow", "<b>sales-flow</b><br>reads as a stream, splits into orders", 780, 263, 280, 64)
 d.box("cnx", "<b>cnx-erp</b>", 1120, 263, 160, 64)
 d.box("rej", "<b>Rejected lines</b><br>each with its reason", 780, 420, 200, 64)
 d.box("rep", "<b>Batch report</b><br>received, processed, rejected", 1020, 420, 260, 64)
-d.box("watch", "<b>Absence watch</b><br>no file before 10:00 on a working day: alert to the business owner", 40, 420, 400, 64, "soft")
+d.box("watch", "<b>Absence watch</b><br>no file before 10:00 on a working day alerts the business owner", 40, 420, 400, 64, "soft")
 d.edge("partner", "folder", "drops")
 d.edge("folder", "entry", "reads once")
 d.edge("entry", "bus", "publishes", color=BLUE, dashed=True)
@@ -72,7 +72,7 @@ d.edge("flow", "rep", via=[(1040, 327), (1040, 420)], straight=True)
 d.write()
 
 # 13: a command, a long operation in the connector, and an event carrying the reference
-d = Diagram("13-command-event-pair", "Command and event: no synchronous call that lasts minutes", 1320, 600)
+d = Diagram("13-command-event-pair", "A command and an event, with no synchronous call that lasts minutes", 1320, 600)
 d.box("flow", "<b>billing-flow</b>", 40, 200, 200, 80, "accent")
 d.box("wait", "<b>Persisted wait</b><br>deadline 06:00, then alert and planned action", 40, 70, 300, 56, "soft")
 d.broker("kafka", 400, 130, 260, 236, [])
@@ -93,7 +93,7 @@ d.edge("flow", "wait", "keeps", via=[(140, 200), (140, 126)], straight=True)
 d.write()
 
 # 14: a declared schedule, one execution among several instances, an absence watch
-d = Diagram("14-scheduled-run", "A scheduled run: declared, executed once, watched for absence", 1240, 480)
+d = Diagram("14-scheduled-run", "A scheduled run that is declared, executed once and watched for absence", 1240, 480)
 d.box("sched", "<b>Declared schedule</b><br>0 2 1 * * · company time zone<br>window 02:00 to 05:00<br>owner: billing", 40, 112, 240, 100, "soft")
 d.box("app", "billing-flow · 3 instances", 340, 90, 300, 330, "layer")
 d.box("i1", "<b>Instance 1</b><br>holds the lease, runs", 20, 40, 260, 64, "accent", parent="app")
@@ -101,7 +101,7 @@ d.box("i2", "<b>Instance 2</b><br>standby", 20, 140, 260, 64, "ext", parent="app
 d.box("i3", "<b>Instance 3</b><br>standby", 20, 240, 260, 64, "ext", parent="app")
 d.box("cnx", "<b>cnx-erp</b><br>rate set by the ERP owner", 720, 130, 200, 64)
 d.box("erp", "<b>ERP</b><br>window reserved", 1000, 122, 180, 80, "db")
-d.box("watch", "<b>Absence watch</b><br>not started by 02:15 or not finished by 05:00: alert to the owner", 720, 320, 460, 64, "soft")
+d.box("watch", "<b>Absence watch</b><br>not started by 02:15 or not finished by 05:00 alerts the owner", 720, 320, 460, 64, "soft")
 d.edge("sched", "i1", "triggers")
 d.edge("i1", "cnx", "idempotent calls")
 d.edge("cnx", "erp")

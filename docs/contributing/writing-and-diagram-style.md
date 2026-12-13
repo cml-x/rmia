@@ -6,7 +6,7 @@ keywords: ["integration architecture", "open reference model", "contributing"]
 image: /img/previews/contributing.png
 ---
 
-RMIA is read by architects, developers, auditors and the tools they use. It must read as one text, whoever wrote each page. This page gives the conventions that make that possible: normative terms, page templates, naming, metadata and diagrams.
+RMIA is read by architects, developers, auditors and the tools they use. It must read as one text, whoever wrote each page. This page gives the conventions that make that possible, for normative terms, page templates, naming, metadata and diagrams.
 
 ## Normative terms
 
@@ -54,7 +54,7 @@ Examples across the site use the same names, so that a reader recognizes them fr
 | Connector | `cnx-<system>` | `cnx-erp`, `cnx-wms` |
 | Business flow | `<domain>-flow` | `sales-flow`, `pricing-flow` |
 | Entry | `<channel>-<marker>`, the marker set per ecosystem (`api`, `gateway`, `mcp`, `entry` by default) | `web-api`, `edi-gateway` |
-| Topic | `<source>.<object>.<event>`: the system for a connector's fact, the domain for a flow's fact | `erp.item.changed`, `sales.order.created` |
+| Topic | `<source>.<object>.<event>`, with the system for a connector's fact and the domain for a flow's fact | `erp.item.changed`, `sales.order.created` |
 | Route | `<role>.<domain or system>.<object>.<action>` | `cnx.erp.customer.read`, `flow.sales.order.create` |
 
 ![A name reads from the role to the action](/img/diagrams/351-style-names.drawio.png)
@@ -89,7 +89,7 @@ A diagram has one claim, stated in its title. Arrows that matter carry a label (
 
 ## Card drawings and illustrations
 
-Each page has a small line drawing on its card in the section galleries, defined in `src/theme/DocCard/Layout/drawings.tsx` and keyed by the last segment of the page path. Illustrations follow the same line style: strokes of 2, right angles, ink and a single blue.
+Each page has a small line drawing on its card in the section galleries, defined in `src/theme/DocCard/Layout/drawings.tsx` and keyed by the last segment of the page path. Illustrations follow the same line style, with strokes of 2, right angles, ink and a single blue.
 
 ## See also
 

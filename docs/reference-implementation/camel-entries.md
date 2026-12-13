@@ -1,14 +1,14 @@
 ---
 title: Entries With Apache Camel
 sidebar_position: 9
-description: "Entries with Apache Camel: validation at the border, normalization to the published language, correlation identifier, one channel per emitter."
+description: "Entries with Apache Camel, with validation at the border, normalization to the published language, a correlation identifier and one channel per emitter."
 keywords: ["Apache Camel", "Apache Kafka", "Kubernetes", "service mesh", "API gateway", "GitOps"]
 image: /img/previews/reference-implementation.png
 ---
 
 Whatever arrives from outside (a REST call, a file dropped on a server, an EDI message) comes in through an entry. Absorbing that variety of channels and formats is its whole purpose. Behind it, a business flow such as `sales-flow` only ever sees the published language of its domain.
 
-![An entry at the border: validate, normalize, correlate](/img/diagrams/37-camel-entries.drawio.png)
+![An entry at the border validates, normalizes and correlates](/img/diagrams/37-camel-entries.drawio.png)
 
 ## Concepts
 
@@ -29,7 +29,7 @@ All four steps happen once, and here, so that no flow downstream ever has to cop
 
 ## What an entry never does
 
-Business logic stays out. "Accept the order only if the customer is not blocked" is a rule of the sales domain, so it lives in the flow; checking that the order has a delivery address is validation of the input, so it lives in the entry. Where exactly is the line? [A1](/principles/a-separation-of-responsibilities) draws it: anything a business person might one day want to change is a rule.
+Business logic stays out. "Accept the order only if the customer is not blocked" is a rule of the sales domain, so it lives in the flow; checking that the order has a delivery address is validation of the input, so it lives in the entry. Where exactly is the line? According to [A1](/principles/a-separation-of-responsibilities), anything a business person might one day want to change is a rule.
 
 ![Validation stays in the entry, the rule goes to the flow](/img/diagrams/401-entry-validation-or-rule.drawio.png)
 
@@ -37,13 +37,13 @@ Business logic stays out. "Accept the order only if the customer is not blocked"
 
 Only the entry knows the emitter, and so only the entry can tell it what went wrong ([E4](/principles/e-reliability)). The web shop gets an HTTP error with the reason. A partner gets a rejection in its own format (an EDI error message, a rejection file) or a line in its batch report.
 
-Precision matters here: with "line 14, unknown item code 99812" the partner fixes its data, whereas "invalid file" only makes it resend the same file.
+Precision matters here. With "line 14, unknown item code 99812" the partner fixes its data, whereas "invalid file" only makes it resend the same file.
 
 ![A rejection goes back in the form the emitter can use](/img/diagrams/404-entry-rejections.drawio.png)
 
 ## One channel per emitter
 
-Every partner gets an identified channel with its own credentials and quotas. When several partners speak the same standard format, they share one translation, plus a profile per partner for its variations ([A2](/principles/a-separation-of-responsibilities)). So a new carrier with a known format costs a profile in the existing entry. A new format costs more: a new translation, in the entry that owns the channel.
+Every partner gets an identified channel with its own credentials and quotas. When several partners speak the same standard format, they share one translation, plus a profile per partner for its variations ([A2](/principles/a-separation-of-responsibilities)). So a new carrier with a known format costs a profile in the existing entry. A new format costs more, since it needs a new translation in the entry that owns the channel.
 
 | Channel | Camel implementation | Exposure |
 |---|---|---|
@@ -63,7 +63,7 @@ Large files are stored exactly as received. The entry then publishes an event ca
 
 - REST entries are the only APIs published on the API gateway.
 - An entry contains no business logic.
-- Routes are named `<marker>.<channel>.<object>.<action>`, where the marker is the one of the entry's ecosystem: `api.web.order.receive` for the web shop's API, `gateway.edi.orders.receive` for EDI files.
+- Routes are named `<marker>.<channel>.<object>.<action>`, where the marker is the one of the entry's ecosystem, as in `api.web.order.receive` for the web shop's API and `gateway.edi.orders.receive` for EDI files.
 - Each partner has its identified channel and its quotas.
 
 ## See also

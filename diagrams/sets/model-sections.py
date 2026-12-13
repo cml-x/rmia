@@ -85,7 +85,7 @@ d.write()
 d = Diagram("152-normative-terms", "What follows when a principle is not followed", 820, 300)
 ROWS = [("must", "<b>must</b><br>mandatory", "A written, dated derogation,<br>approved by the design authority (F6)", "accent"),
         ("should", "<b>should</b><br>default behavior", "A justification recorded<br>in the catalog", "box"),
-        ("may", "<b>may</b><br>allowed, never required", "Nothing: left to the judgment of the team", "box")]
+        ("may", "<b>may</b><br>allowed, never required", "Nothing, left to the judgment of the team", "box")]
 for i, (k, left, right, kind) in enumerate(ROWS):
     d.box(k, left, 40, 70 + i * 76, 200, 54, kind)
     d.box(k + "r", right, 420, 70 + i * 76, 360, 54, "soft" if i == 0 else "box")
@@ -121,7 +121,7 @@ for i in range(4):
 d.box("n2", "One access per system, whatever the number of consumers", 550, 290, 400, 30, "text")
 d.write()
 
-d = Diagram("155-cases-at-the-border-of-the-scope", "At the border of the scope: an emitter on one side, a subscriber on the other", 1000, 240)
+d = Diagram("155-cases-at-the-border-of-the-scope", "At the border of the scope stand an emitter on one side and a subscriber on the other", 1000, 240)
 chain(d, 90, [("<b>Web shop</b><br>sends orders", "ext"), "<b>Entry</b><br>the web shop is an emitter", ("<b>The estate</b><br>flows, connectors, bus", "accent"),
               ("<b>Analytical platform</b><br>a subscriber like any other", "ext")], w=200, h=64, gap=40)
 d.write()
@@ -129,7 +129,7 @@ d.write()
 d = Diagram("156-assumptions-and-what-they-justify", "Each assumption justifies a part of the model", 960, 370)
 ROWS = [("Several heterogeneous systems,<br>some of them core systems", "<b>A3</b> · a single access point protects them"),
         ("Several teams that develop<br>flows independently", "<b>A4, B1</b> · ownership and contracts"),
-        ("A long life: systems<br>and partners will change", "<b>A1, A2</b> · the double translation pays back"),
+        ("A long life, in which systems<br>and partners will change", "<b>A1, A2</b> · the double translation pays back"),
         ("A need for traceability", "<b>F1</b> · the catalog says who depends on what")]
 for i, (left, right) in enumerate(ROWS):
     d.box(f"a{i}", left, 40, 70 + i * 72, 340, 52, "ext")
@@ -186,7 +186,7 @@ d.box("bo", "<b>Business owner</b> · decides the rules, receives business alert
 d.box("sys", "<b>System</b><br>master of its data", 780, 130, 170, 90, "db")
 horiz(d, "em", "dom", y=188)
 horiz(d, "dom", "sys", y=188)
-d.box("da", "<b>Design authority</b> · decides what cannot be automated: a new system, a published language, a derogation", 40, 325, 910, 44, "soft")
+d.box("da", "<b>Design authority</b> · decides what cannot be automated, namely a new system, a published language, a derogation", 40, 325, 910, 44, "soft")
 d.write()
 
 d = Diagram("162-components", "Components, adapters and the integration chain", 1000, 290)
@@ -226,7 +226,7 @@ chain(d, 80, [("<b>A message fails</b>", "ext"), "<b>Retry</b><br>technical, at 
               ("<b>Replay</b><br>no duplicate effect", "accent")], w=190, h=64, gap=53)
 d.box("key", "<b>Idempotency key</b> · the receiver recognizes what it has already processed", 526, 200, 433, 46, "soft")
 vert(d, "key", "c3", x=864)
-d.box("comp", "<b>Compensation</b> is another thing: the business flow undoes steps already done when a later step fails", 40, 265, 920, 40, "text")
+d.box("comp", "<b>Compensation</b> is another thing, where the business flow undoes steps already done when a later step fails", 40, 265, 920, 40, "text")
 d.write()
 
 d = Diagram("166-orchestration-and-choreography", "Orchestration inside a domain, choreography between domains", 1000, 330)
@@ -258,13 +258,13 @@ d.write()
 
 # ---------------------------------------------------------------- anatomy of a chain
 
-d = Diagram("168-steps-of-a-chain", "The steps of a chain: translation and decision never in the same component", 1000, 280)
+d = Diagram("168-steps-of-a-chain", "Along the steps of a chain, translation and decision never share a component", 1000, 280)
 chain(d, 80, [("<b>Trigger</b><br>the role that owns it", "ext"), "<b>Acquisition</b><br>entry, or connector", "<b>Translation</b><br>entry, connector",
               ("<b>Decision</b><br>business flow", "accent"), "<b>Effect</b><br>connector, business flow"], w=150, h=64, gap=42)
 d.box("obs", "<b>Observation</b> · every message carries the identifier of the chain; failures, rejections and absences reach an owner", 40, 195, 918, 46, "soft")
 d.write()
 
-d = Diagram("169-the-five-triggers", "Five triggers: each has an owner, and its absence is watched", 1000, 470)
+d = Diagram("169-the-five-triggers", "Each of the five triggers has an owner, and its absence is watched", 1000, 470)
 ROWS = [("<b>Request</b> · the web shop sends a basket", "The entry of the channel", "A drop in volume below a threshold"),
         ("<b>File</b> · a distributor drops orders", "The entry of the emitter", "No file by the end of the window"),
         ("<b>Time</b> · the monthly close at 02:00", "The business flow of the domain", "Not started, or not finished in the window"),
@@ -292,13 +292,13 @@ for i, (a, role, b) in enumerate(ROWS):
     horiz(d, f"r{i}", f"b{i}")
 d.write()
 
-d = Diagram("171-the-date-and-the-way-to-extract", "A nightly extraction: the date to the flow, the way to extract to the connector", 1000, 290)
+d = Diagram("171-the-date-and-the-way-to-extract", "In a nightly extraction, the date belongs to the flow and the way to extract to the connector", 1000, 290)
 d.box("fl", "<b>Business flow</b><br>owns the schedule", 40, 90, 230, 64, "accent")
 d.box("cx", "<b>Connector</b><br>owns the way to extract", 420, 90, 230, 64)
 d.box("erp", "<b>ERP</b>", 800, 80, 150, 84, "db")
 horiz(d, "fl", "cx", "command")
 horiz(d, "cx", "erp", "extracts")
-under(d, "cx", "fl", "event: extraction ready", 230, **ASYNC)
+under(d, "cx", "fl", "extraction-ready event", 230, **ASYNC)
 d.write()
 
 d = Diagram("172-a-chain-across-domains", "One chain, three flows, no call between them", 1000, 270)
@@ -322,8 +322,8 @@ d.write()
 # ---------------------------------------------------------------- layered overview
 
 d = Diagram("174-two-directions-of-trust", "Two adapters, two directions of trust", 1000, 250)
-roles_row(d, 80, "<b>Entry</b><br>defends the estate: validates, rejects", "<b>Business flow</b><br>decides",
-          "<b>Connector</b><br>protects the system: quotas, retries", emitter="<b>Emitter</b><br>not controlled", system="<b>System</b><br>depended on")
+roles_row(d, 80, "<b>Entry</b><br>defends the estate (validates, rejects)", "<b>Business flow</b><br>decides",
+          "<b>Connector</b><br>protects the system (quotas, retries)", emitter="<b>Emitter</b><br>not controlled", system="<b>System</b><br>depended on")
 d.box("n1", "The entry faces an emitter the organization does not control", 40, 175, 440, 30, "text")
 d.box("n2", "The connector faces a system the organization depends on", 560, 175, 400, 30, "text")
 d.write()
@@ -344,7 +344,7 @@ chain(d, 90, [("Format of<br>the emitter", "ext"), "<b>Entry</b>", ("Published<b
               "<b>Connector</b>", ("Format of<br>the system", "ext")], w=110, h=64, gap=24)
 d.write()
 
-d = Diagram("177-a-chain-from-end-to-end", "The capture of a web order: three synchronous hops, one event", 1000, 370)
+d = Diagram("177-a-chain-from-end-to-end", "The capture of a web order takes three synchronous hops and one event", 1000, 370)
 chain(d, 80, [("<b>Web shop</b>", "ext"), "<b>web-api</b>", ("<b>sales-flow</b>", "accent"), "<b>cnx-erp</b>", ("<b>ERP</b>", "db")], w=144, h=64, gap=50,
       labels=["1", "2", "3", ""])
 d.broker("bus", 428, 190, 338, 86, [("t1", "sales.order.created")])
@@ -618,7 +618,7 @@ d.write()
 d = Diagram("202-effects-at-a-date", "Between the entry of a price and its date, the wait has an owner", 1000, 310)
 chain(d, 80, [("<b>12th</b><br>a price is entered", "ext"), ("<b>Wait persisted in the flow</b><br>owner, deadline, planned action", "accent"),
               "<b>1st of the month</b><br>the price applies, an event is published"], w=260, h=64, gap=70)
-d.box("al", "If the date passes and nothing happens:<br>an alert to the owner", 340, 220, 320, 56, "soft")
+d.box("al", "If the date passes and nothing happens,<br>an alert goes to the owner", 340, 220, 320, 56, "soft")
 vert(d, "c1", "al")
 d.write()
 
@@ -649,7 +649,7 @@ d.write()
 d = Diagram("205-q1-double-translation", "Q1 · Two translations where a direct mapping would be shorter", 1000, 280)
 chain(d, 80, [("Format of<br>the partner", "ext"), ("<b>Entry</b><br>translates", "accent"), ("Published<br>language", "soft"), ("<b>Connector</b><br>translates", "accent"),
               ("Format of<br>the system", "ext")], w=150, h=64, gap=42)
-under(d, "c0", "c4", "a direct mapping: shorter, and it ties the partner to the system", 220, **NO)
+under(d, "c0", "c4", "a direct mapping is shorter, and it ties the partner to the system", 220, **NO)
 d.write()
 
 d = Diagram("206-q2-eventual-consistency", "Q2 · A copy lags behind its master, and reconciliation measures the gap", 1000, 310)
@@ -751,7 +751,7 @@ d.write()
 d = Diagram("217-q13-model-services", "Q13 · A model service as a declared access, or behind a shared component", 1000, 300)
 d.box("a", "<b>A component</b>", 40, 75, 200, 60)
 d.box("ms1", "<b>Model service</b>", 760, 75, 200, 60, "ext")
-horiz(d, "a", "ms1", "today: a declared access, with a quota")
+horiz(d, "a", "ms1", "today, a declared access with a quota")
 d.box("b", "<b>Several components</b>", 40, 195, 200, 60)
 d.box("sh", "<b>A shared inference component?</b><br>quotas per caller, one place to change provider", 330, 190, 340, 70, "soft")
 d.box("ms2", "<b>Model service</b>", 760, 195, 200, 60, "ext")

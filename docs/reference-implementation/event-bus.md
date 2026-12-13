@@ -1,14 +1,14 @@
 ---
 title: Event Bus With Apache Kafka
 sidebar_position: 6
-description: "Apache Kafka as the event bus: topic naming, one producer per topic, schema registry, access rights and error queues, with Strimzi examples."
+description: "Apache Kafka as the event bus, with topic naming, one producer per topic, a schema registry, access rights and error queues, and Strimzi examples."
 keywords: ["Apache Camel", "Apache Kafka", "Kubernetes", "service mesh", "API gateway", "GitOps"]
 image: /img/previews/reference-implementation.png
 ---
 
-Kafka carries business events between systems, asynchronously and durably. It decouples them: the ERP publishes its changes once, and each interested flow subscribes instead of querying the ERP. The ERP stops being the bottleneck of every flow.
+Kafka carries business events between systems, asynchronously and durably. It decouples them, since the ERP publishes its changes once and each interested flow subscribes instead of querying the ERP. The ERP stops being the bottleneck of every flow.
 
-![The Kafka topic erp.item.changed: one producer, named consumer groups, the error queue of the domain](/img/diagrams/34-event-bus.drawio.png)
+![The Kafka topic erp.item.changed with one producer, named consumer groups and the error queue of the domain](/img/diagrams/34-event-bus.drawio.png)
 
 ## Concepts
 
@@ -32,7 +32,7 @@ Kafka carries business events between systems, asynchronously and durably. It de
 ## Rules
 
 - Topics are named `<source>.<object>.<event>`, where the source is the system for a fact its connector publishes (`erp.customer.changed`) and the domain for a fact a flow owns (`sales.order.created`). The full set of rules is in [Naming Kafka topics, consumer groups and schemas](/naming/ecosystems/kafka-topics-and-consumer-groups).
-- One producer per topic: the connector of the source system, or the flow that owns the fact. Write rights are granted to that producer only ([B4](/principles/b-contracts-and-data)).
+- One producer per topic, either the connector of the source system or the flow that owns the fact. Write rights are granted to that producer only ([B4](/principles/b-contracts-and-data)).
 - No topic without a registered schema and an owner.
 - Schemas evolve with backward compatibility. A breaking change creates a new versioned topic, `erp.item.changed.v2`, and a period of double publication ([B3](/principles/b-contracts-and-data)).
 - Consumer groups are named `<application>.<purpose>`, so that the list of groups tells who reads what.
@@ -45,10 +45,10 @@ Kafka carries business events between systems, asynchronously and durably. It de
 | Concern | Where it is handled | Resource |
 |---|---|---|
 | Contract | Schema registry | Avro or JSON Schema, backward compatibility enforced |
-| Existence of the topic | Kafka operator | `KafkaTopic` declared in Git: partitions, retention |
+| Existence of the topic | Kafka operator | `KafkaTopic` declared in Git, with partitions and retention |
 | Who produces, who consumes | Kafka operator | `KafkaUser` with access rights per topic and per consumer group |
-| Order of events | Producer | Message key = business identifier: customer number, item code |
-| Reliable publication | Connector | Outbox pattern or change capture: no event lost or invented |
+| Order of events | Producer | Message key = business identifier, such as customer number or item code |
+| Reliable publication | Connector | Outbox pattern or change capture, so that no event is lost or invented |
 | Duplicates | Consumer | Idempotent processing |
 | Failures | Consumer | Retries, then the error queue of the domain |
 
@@ -97,7 +97,7 @@ spec:
       operations: [Read]
 ```
 
-Partitions and retention are example values, to size on the volumes. The `KafkaUser` of the catalog flow is the result of an access request: the e-commerce team proposed it, the ERP team, as owner of the topic, approved it.
+Partitions and retention are example values, to size on the volumes. The `KafkaUser` of the catalog flow is the result of an access request that the e-commerce team proposed and the ERP team, as owner of the topic, approved.
 
 ![A read access is a pull request approved by the owner of the topic](/img/diagrams/390-bus-declared-access.drawio.png)
 
@@ -105,7 +105,7 @@ Partitions and retention are example values, to size on the volumes. The `KafkaU
 
 | Style | What it carries | When to use it |
 |---|---|---|
-| Notification | What changed: "item 4711 changed". The consumer calls the connector back for the detail | Rarely: it brings back the synchronous calls that events were meant to remove |
+| Notification | What changed, as in "item 4711 changed". The consumer calls the connector back for the detail | Rarely, since it brings back the synchronous calls that events were meant to remove |
 | State transfer | The complete object in the published language | The default for reference data ([C3](/principles/c-circulation)) |
 
 ![Notification or state transfer](/img/diagrams/388-bus-event-styles.drawio.png)

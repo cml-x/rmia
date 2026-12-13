@@ -46,7 +46,7 @@ d.edge("agent", "erp", "never", via=[(140, 264), (140, 410), (1220, 410), (1220,
 d.write()
 
 # 52: inference in an entry and in a flow
-d = Diagram("52-inference-inside-a-component", "Inference inside a component: validated, recorded, reused at replay", 1320, 560)
+d = Diagram("52-inference-inside-a-component", "Inference inside a component is validated, recorded and reused at replay", 1320, 560)
 d.box("e", "Entry · extraction without decision", 40, 60, 1240, 210, "layer")
 d.box("doc", "<b>Document</b><br>e-mail, scan, free text", 70, 110, 190, 64, "ext")
 d.box("ext", "<b>Model</b><br>extracts", 330, 110, 150, 64, "accent")

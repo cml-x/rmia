@@ -6,15 +6,15 @@ keywords: ["integration patterns", "enterprise integration patterns", "event-dri
 image: /img/previews/patterns.png
 ---
 
-A processing starts at a given time: a monthly closing, a nightly reconciliation, the daily activation of prices, the weekly statement to a partner. The schedule belongs to the business flow, it is declared outside the code, it runs once whatever the number of instances, and its absence raises an alert. Time is a trigger like any other, and it deserves the same care as a request or an event.
+A processing starts at a given time, be it a monthly closing, a nightly reconciliation, the daily activation of prices or the weekly statement to a partner. The schedule belongs to the business flow, it is declared outside the code, it runs once whatever the number of instances, and its absence raises an alert. Time is a trigger like any other, and it deserves the same care as a request or an event.
 
-![A scheduled run: declared, executed once, watched for absence](/img/diagrams/14-scheduled-run.drawio.png)
+![A scheduled run that is declared, executed once and watched for absence](/img/diagrams/14-scheduled-run.drawio.png)
 
 ## Context
 
-![Without the pattern: a timer in the code runs once per instance](/img/diagrams/248-scheduled-context.drawio.png)
+![Without the pattern, a timer in the code runs once per instance](/img/diagrams/248-scheduled-context.drawio.png)
 
-Scheduled processing is often the majority of the flows of an information system, and the least visible. Schedules hidden in code cannot be audited, overlap on the same system, and run several times as soon as a component is scaled out. When a schedule stops running, nothing fails: the work is simply not done, and someone notices days later.
+Scheduled processing is often the majority of the flows of an information system, and the least visible. Schedules hidden in code cannot be audited, overlap on the same system, and run several times as soon as a component is scaled out. When a schedule stops running, nothing fails. The work is simply not done, and someone notices days later.
 
 A layered model that only knows requests coming from outside has no owner for these runs. They end up in connectors, in database jobs or on a server no one remembers, which is one of the [blind spots of a naive layered model](/model/blind-spots-of-naive-layering).
 
@@ -38,7 +38,7 @@ A layered model that only knows requests coming from outside has no owner for th
 
 ## Walking through it
 
-![The monthly close: one instance runs, another takes over after a failure](/img/diagrams/249-scheduled-sequence.drawio.png)
+![During the monthly close, one instance runs and another takes over after a failure](/img/diagrams/249-scheduled-sequence.drawio.png)
 
 1. The declaration of `billing-flow` contains the schedule `0 2 1 * *`, the time zone of the company, the window 02:00 to 05:00, an expected volume of about 40,000 deliveries (illustrative) and the owner, the billing team.
 2. Three instances of `billing-flow` are running. At 02:00, instance 1 holds the lease and starts the run; instances 2 and 3 see the lease and do nothing.
@@ -61,7 +61,7 @@ Whatever the mechanism, it is provided by the platform and the same for every fl
 
 ## Time zones
 
-A schedule without a time zone runs in the time zone of the server, which changes when the server moves. The time zone is declared with the expression. Runs between 02:00 and 03:00 deserve attention: on the night daylight saving time starts, that hour does not exist in many time zones, and on the night it ends, it happens twice. The declaration says what happens on those nights, and the single execution guarantee covers the second occurrence. When stores or sites span several time zones, the run is planned once per time zone, and each run carries its time zone in its report.
+A schedule without a time zone runs in the time zone of the server, which changes when the server moves. The time zone is declared with the expression. Runs between 02:00 and 03:00 deserve attention. On the night daylight saving time starts, that hour does not exist in many time zones, and on the night it ends, it happens twice. The declaration says what happens on those nights, and the single execution guarantee covers the second occurrence. When stores or sites span several time zones, the run is planned once per time zone, and each run carries its time zone in its report.
 
 ## Failure modes
 
@@ -89,14 +89,14 @@ A schedule without a time zone runs in the time zone of the server, which change
 
 Schedules become a list that can be read, compared with the capacity of each system, and changed by their owner. An auditor can answer "what runs at night on the ERP" from the catalog. Scaling a flow no longer changes what it does.
 
-The costs: the platform must provide single execution and an absence watch, and each flow must declare its schedules instead of writing one line of code. Idempotent runs require business keys on every write, which some older systems make hard.
+The costs are that the platform must provide single execution and an absence watch, and that each flow must declare its schedules instead of writing one line of code. Idempotent runs require business keys on every write, which some older systems make hard.
 
 ## When not to use it
 
 ![Is a scheduled run of the business flow the right trigger?](/img/diagrams/252-scheduled-when-not.drawio.png)
 
-- The processing reacts to something that happens, such as a file or a change: trigger it on that event, not on a timer that checks every five minutes.
-- The schedule is purely technical and has no business meaning, such as the purge of a temporary folder: it belongs to the platform, not to a business flow, though it still deserves a declaration.
+- The processing reacts to something that happens, such as a file or a change. Trigger it on that event, not on a timer that checks every five minutes.
+- The schedule is purely technical and has no business meaning, such as the purge of a temporary folder. It then belongs to the platform, not to a business flow, though it still deserves a declaration.
 
 ## How to verify
 

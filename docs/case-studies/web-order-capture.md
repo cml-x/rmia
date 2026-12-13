@@ -21,7 +21,7 @@ Once confirmed, the basket leaves the web shop as a request. On the other end of
 | Trigger | A request from the web shop |
 | Synchronous part | Stock check and order creation in the ERP |
 | Asynchronous part | Preparation in the warehouse |
-| Criticality | Class 1: immediate alert, on-call, priority replay |
+| Criticality | Class 1, with immediate alert, on-call and priority replay |
 
 ![The customer waits for the ERP and never for the warehouse](/img/diagrams/308-web-situation.drawio.png)
 
@@ -29,7 +29,7 @@ Once confirmed, the basket leaves the web shop as a request. On the other end of
 
 Every call placed on the customer's path lengthens the wait on the confirmation page, so that path has to stay short.
 
-Timeouts are the second trap. Suppose the ERP takes longer than usual to create the order and the caller, seeing no answer, sends the call again: two orders now exist for one basket. Nothing in the web shop will notice.
+Timeouts are the second trap. Suppose the ERP takes longer than usual to create the order and the caller, seeing no answer, sends the call again. Two orders now exist for one basket. Nothing in the web shop will notice.
 
 Then there is the warehouse, which is not always up. Maintenance windows on a WMS are ordinary. Refusing orders during one would lose sales for a reason no customer cares about.
 
@@ -42,7 +42,7 @@ Last, the ERP operations involved are wanted well beyond the web shop. Stores ch
 ![A web order confirmed synchronously through web-api, sales-flow and cnx-erp, then prepared by the warehouse from an event](/img/diagrams/23-web-order-capture.drawio.png)
 
 1. `web-api` validates the basket, creates the correlation identifier and translates the basket into an Order of the published language of the sales domain.
-2. `sales-flow` calls `cnx-erp` synchronously: it reads the stock, then creates the order with an idempotency key.
+2. `sales-flow` calls `cnx-erp` synchronously to read the stock, then to create the order with an idempotency key.
 3. `sales-flow` publishes `sales.order.created` and answers the customer.
 4. `cnx-wms` consumes the event and creates the preparation in the WMS, at its own pace.
 
@@ -58,7 +58,7 @@ Last, the ERP operations involved are wanted well beyond the web shop. Stores ch
 
 **At the entry.** `web-api` checks the basket's structure and mandatory fields; anything invalid goes back to the web shop with the reason attached. Here the correlation identifier is born, and it will travel with the order through every component down to the warehouse. Translation happens here as well, from the web shop's own format into the published language of sales.
 
-**In the flow.** Order capture is a business rule, and `sales-flow` owns it: which checks run, in what order, what happens when stock is short. Two calls go to `cnx-erp`. One reads the stock. The other creates the order and carries an idempotency key, so a call retried after a timeout gets back the order already created instead of a second one.
+**In the flow.** Order capture is a business rule, and `sales-flow` owns it, meaning which checks run, in what order and what happens when stock is short. Two calls go to `cnx-erp`. One reads the stock. The other creates the order and carries an idempotency key, so a call retried after a timeout gets back the order already created instead of a second one.
 
 **At the connector.** Nothing else touches the ERP. `cnx-erp` enforces the quota granted to the sales flow, a maximum delay, and the single level of retries in the whole chain. Stock moves by the minute, so it is read live; slower data (a price list, say) may come from a cache whose lifetime is declared in the contract.
 
@@ -92,8 +92,8 @@ Last, the ERP operations involved are wanted well beyond the web shop. Stores ch
 
 - A change in the repository of `cnx-erp` adds the identity of `sales-flow` to the operations "read stock" and "create order". The owner of the ERP connector approves it ([A4](/principles/a-separation-of-responsibilities)).
 - The sales team declares the topic `sales.order.created` and registers its schema. The warehouse team asks for read access, and the sales team approves.
-- Criticality class 1: immediate alert, on-call, priority replay from the error queue of the sales domain.
-- The catalog shows the full chain: the web entry, the sales flow, the two ERP operations, the topic and its consumer.
+- Criticality class 1, which means immediate alert, on-call and priority replay from the error queue of the sales domain.
+- The catalog shows the full chain, from the web entry, the sales flow and the two ERP operations to the topic and its consumer.
 
 ![Who approves the accesses of the web order chain](/img/diagrams/313-web-governance.drawio.png)
 

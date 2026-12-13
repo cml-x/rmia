@@ -6,7 +6,7 @@ keywords: ["integration case study", "ERP integration", "EDI integration", "inte
 image: /img/previews/case-studies.png
 ---
 
-Marketing wants to run its own queries against the ERP database to target a campaign. Nobody has to say no: four locks refuse the connection first, and the need is met by another route within days. Governance working as intended looks like this. The shortest path to the data stays closed, and a better one is offered before the team starts looking for a way around.
+Marketing wants to run its own queries against the ERP database to target a campaign. Nobody has to say no, because four locks refuse the connection first, and the need is met by another route within days. Governance working as intended looks like this. The shortest path to the data stays closed, and a better one is offered before the team starts looking for a way around.
 
 :::note[Reference scenario]
 This case is one of the reference scenarios of the model.
@@ -46,7 +46,7 @@ Behind each line of that table is a broken principle. One access point per objec
 
 **An alternative comes from the design authority.** Why read the database when customer data already circulates? `cnx-erp` publishes `erp.customer.changed`, each event carrying the complete customer. Marketing can consume that stream and keep a local copy holding only the fields its targeting uses.
 
-**Security is consulted.** Personal data is involved, so the owner of the stream waits for the security team before approving the read access. Security checks two things: the purpose of the campaign, and the list of fields kept in the copy.
+**Security is consulted.** Personal data is involved, so the owner of the stream waits for the security team before approving the read access. Security checks two things, the purpose of the campaign and the list of fields kept in the copy.
 
 **Marketing gets its data.** From that copy, marketing selects its six months of buyers. On the ERP side, nothing new appears in the access logs.
 
@@ -57,7 +57,7 @@ Behind each line of that table is a broken principle. One access point per objec
 | Step | Who | Result |
 |---|---|---|
 | Deployment of a service that connects to the ERP database | Marketing | The connection is refused by the locks |
-| Request to the design authority | Marketing | The need is stated: which customers, which fields, for when |
+| Request to the design authority | Marketing | The need is stated as which customers, which fields and for when |
 | Alternative proposed | Design authority | Consume `erp.customer.changed` and keep a local copy |
 | Consultation | Security | Purpose checked; fields reduced to what targeting needs |
 | Access approved | Owner of the stream | Read access, per application, recorded in the catalog |
@@ -69,7 +69,7 @@ Behind each line of that table is a broken principle. One access point per objec
 
 - The stream already existed and was in the catalog.
 - The access request is a standard change, with a known approver.
-- The locks are automatic: no one had to discover the borrowed account by chance.
+- The locks are automatic, so no one had to discover the borrowed account by chance.
 
 Teams that hear only no will look for another borrowed account. Offer them a working alternative within days and they stay inside the rule ([F2](/principles/f-governance)).
 

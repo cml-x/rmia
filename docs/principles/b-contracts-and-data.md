@@ -9,7 +9,7 @@ image: /img/previews/principles.png
 
 What do components agree on, and where does each piece of data come from? Four principles answer. With them, a component changes at its own pace without breaking those that depend on it, and one fact is never told two different ways in two places.
 
-![The four principles of family B: provider and consumer meet through a published contract](/img/diagrams/108-b-family-overview.drawio.png)
+![The four principles of family B, in which provider and consumer meet through a published contract](/img/diagrams/108-b-family-overview.drawio.png)
 
 | Id | Principle | Level |
 |---|---|---|
@@ -55,7 +55,7 @@ Picture a connector that keeps its cache in a table, read directly by a reportin
 ### How to verify
 
 - Contract tests written from the needs of the consumers run against each new version of the producer.
-- No component has access to the storage of another one: no shared database account, no shared bucket with write rights.
+- No component has access to the storage of another one, which means no shared database account and no shared bucket with write rights.
 
 ## B2 · One published language per domain
 
@@ -67,7 +67,7 @@ Picture a connector that keeps its cache in a table, read directly by a reportin
 
 A single enterprise model promises one language for everybody. Domains, though, see shared objects differently. For sales a customer has a delivery address and a credit limit, for finance a billing entity and a payment term, for marketing consents and segments. One model has to hold all of it, so every field turns optional and every change needs every domain's agreement. The result is a bottleneck that each domain puts up with, the criticism most often made of enterprise canonical models.
 
-Per domain, a language stays coherent: one domain decides what its words mean, and its owner changes it at that domain's pace.
+Per domain, a language stays coherent, because one domain decides what its words mean, and its owner changes it at that domain's pace.
 
 ### What it looks like
 
@@ -90,7 +90,7 @@ Take an enterprise `Product` model, two years after its adoption. It has 180 fie
 ### How to verify
 
 - Each schema has an owning domain in the registry.
-- When a flow consumes the language of another domain, it translates it explicitly into its own. That translation between published languages is allowed in a flow: [A1](/principles/a-separation-of-responsibilities) concerns external formats only.
+- When a flow consumes the language of another domain, it translates it explicitly into its own. That translation between published languages is allowed in a flow, since [A1](/principles/a-separation-of-responsibilities) concerns external formats only.
 - New schemas are reviewed for meaning, not only for form, before their first publication ([F2](/principles/f-governance)).
 
 ## B3 · Contracts evolve compatibly
@@ -122,19 +122,19 @@ To make its meaning clearer, the sales team renames `deliveryDate` to `requested
 
 ### Hard cases
 
-- A change of meaning without a change of form passes every compatibility check: an amount that moves from net to gross, a date that moves from local time to UTC. [Q9](/model/limits-and-open-questions) records it. Until it is solved, such a change is treated as breaking and gets a new version.
+- A change of meaning without a change of form passes every compatibility check, as when an amount moves from net to gross or a date moves from local time to UTC. [Q9](/model/limits-and-open-questions) records it. Until it is solved, such a change is treated as breaking and gets a new version.
 - An event stream with long retention keeps old messages in the old schema. A consumer that replays from the start must read both versions.
 - Some consumers are outside the organization and cannot be measured. Their old version is retired on a date announced in advance.
 
 ### How to verify
 
 - An automatic compatibility check at each publication of a schema or an operation.
-- Use measured per version: calls per operation version, reads per schema version.
+- Use measured per version, as calls per operation version and reads per schema version.
 - No version retired while its measured use is above zero, except on an announced date.
 
 ## B4 · One source of truth per piece of data
 
-**Level: must.** Each piece of data has one master system. Local copies are derived from it: they are never modified locally and never republished as the truth.
+**Level: must.** Each piece of data has one master system. Local copies are derived from it. They are never modified locally and never republished as the truth.
 
 ![The ERP is the master of the item; copies are fed by its events and are never corrected locally](/img/diagrams/112-b4-one-source-of-truth.drawio.png)
 
@@ -160,7 +160,7 @@ Tired of waiting for the ERP team, the web shop team corrects a misspelled item 
 
 - Enrichment is allowed when it is published as a new fact owned by the domain that produces it. What is forbidden is changing the master's fact.
 - When a master system is slow to correct a value, the fix is a request to its owner ([A4](/principles/a-separation-of-responsibilities)). A local override is a derogation, written down with a review date ([F6](/principles/f-governance)).
-- Two systems may each be master of different fields of the same object: the ERP for the price, the content system for the description. Each field has one master; the object as a whole may have several.
+- Two systems may each be master of different fields of the same object, for instance the ERP for the price and the content system for the description. Each field has one master; the object as a whole may have several.
 
 ### How to verify
 

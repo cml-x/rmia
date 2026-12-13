@@ -52,9 +52,9 @@ Prices are decided by buyers and entered in the ERP, often weeks in advance: "fr
 
 ![A planned price from its entry in the ERP to the nightly check](/img/diagrams/304-prices-sequence.drawio.png)
 
-**Capturing.** The ERP connector watches the price table of the ERP, through its change log or by polling with a resume point. Each entry of a future price becomes an event with the complete state: item, price, currency, effective date. The connector makes no decision about when the price applies.
+**Capturing.** The ERP connector watches the price table of the ERP, through its change log or by polling with a resume point. Each entry of a future price becomes an event with the complete state (item, price, currency, effective date). The connector makes no decision about when the price applies.
 
-**Waiting.** The pricing flow records each planned price as a wait until its date. A cancellation in the ERP produces another event, and the flow removes the wait. The waits in progress can be listed: on any day, the flow can say which prices will change in the coming weeks.
+**Waiting.** The pricing flow records each planned price as a wait until its date. A cancellation in the ERP produces another event, and the flow removes the wait. The waits in progress can be listed, so on any day the flow can say which prices will change in the coming weeks.
 
 **Activating.** Every night at midnight, the flow activates the prices whose date has come and publishes `pricing.price.active`, keyed by the item code so that two changes of the same item stay in order. The decision "which price applies today" lives here, in the domain that owns prices.
 
@@ -92,7 +92,7 @@ Prices are decided by buyers and entered in the ERP, often weeks in advance: "fr
 - The topic `pricing.price.active` has a single producer, the pricing flow. The web shop and the tills read it with the approval of its owner ([A4](/principles/a-separation-of-responsibilities), [B4](/principles/b-contracts-and-data)).
 - The time zone of the activation is declared explicitly. When stores are in several time zones, activation is planned per time zone.
 - An absence alert fires if prices were planned for the day and none was activated by 12:15 a.m. ([D3](/principles/d-triggering)).
-- Criticality class 1 at the time of activation: a wrong price at the till has an immediate customer and legal impact.
+- Criticality class 1 at the time of activation, because a wrong price at the till has an immediate customer and legal impact.
 
 ![Who owns what in the activation of prices](/img/diagrams/307-prices-governance.drawio.png)
 

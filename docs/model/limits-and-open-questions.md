@@ -18,7 +18,7 @@ A model without stated limits can only be adopted or rejected. Discussion needs 
 |---|---|---|---|
 | Q1 | Cost of the double translation | Always two translations (external format → published language → system), at the price of extra development and latency | Below which threshold (a single consumer, stable systems) would a documented direct link be more reasonable? |
 | Q2 | Eventual consistency | Asynchronous by default ([C2](/principles/c-circulation)) accepts temporary gaps, caught up by reconciliation ([E6](/principles/e-reliability)) | Which processes require immediate consistency (payment, reservation of scarce stock), and does the model treat them explicitly enough? |
-| Q3 | Boundary between business and technical rules | The heuristic of [A1](/principles/a-separation-of-responsibilities): if the business may want to change it, it is a business rule | Where do unit conversion, price rounding or line filtering belong? Is the heuristic enough? |
+| Q3 | Boundary between business and technical rules | The heuristic of [A1](/principles/a-separation-of-responsibilities) says that if the business may want to change it, it is a business rule | Where do unit conversion, price rounding or line filtering belong? Is the heuristic enough? |
 | Q4 | Objects shared between domains | One published language per domain ([B2](/principles/b-contracts-and-data)), reference version published by the master system | Who owns an object such as the customer when no system is clearly the master? Is a dedicated reference-data domain needed? |
 | Q5 | Orchestration against choreography | Orchestration inside a domain, choreography between domains | How does an end-to-end chain that crosses five domains through events stay readable? Is traceability ([F3](/principles/f-governance)) enough? |
 | Q6 | Governance bottleneck | A design authority limited to decisions that cannot be automated ([F2](/principles/f-governance)) | From how many flows and teams must that authority itself be split by domain? |
@@ -30,7 +30,7 @@ A model without stated limits can only be adopted or rejected. Discussion needs 
 | Q12 | Delegated identity | Each call of an agent carries the identity of the agent and of the person or organization it acts for | The model has no principle on identity and security. Should it gain one, and what does it state for a chain of agents that delegate to each other? |
 | Q13 | Model services as systems | A model service is a technical resource of the component that calls it, declared as an access | Should a model service be reached through a connector ([A3](/principles/a-separation-of-responsibilities)) once several components use it, or once it holds data of the estate? |
 
-Each question is developed below: the position the model takes today, why it takes it, what would make it change, and the evidence that would help.
+Each question is developed below with the position the model takes today, why it takes it, what would make it change, and the evidence that would help.
 
 ## Q1 · Cost of the double translation
 
@@ -136,7 +136,7 @@ Each question is developed below: the position the model takes today, why it tak
 
 **Why.** No automatic check notices an amount moving from net to gross. Calling every change of meaning breaking keeps consumers safe; the price is a few versions (`v2`, `v3`) that a better check would have spared.
 
-**What would change it.** A way to state meaning in the contract that machines can check: units and currencies as types, reference values carried with the data, examples that consumers verify.
+**What would change it.** A way to state meaning in the contract that machines can check, for instance units and currencies as types, reference values carried with the data, or examples that consumers verify.
 
 **Evidence wanted.** Incidents caused by a change of meaning, how long they went unnoticed, and how they were finally detected.
 
@@ -148,7 +148,7 @@ Each question is developed below: the position the model takes today, why it tak
 
 **Why.** Between domains the model prefers choreography (Q5), so that no domain depends on the pace of another and no rule of one domain lives in the flow of another.
 
-**What would change it.** An assistant that books a delivery, changes an order and issues a credit note in one conversation orchestrates three domains from outside. Each call is conformant, and the process as a whole has no owner in the estate: if the third call fails, nothing compensates the first two. The model may need to say that such a sequence is declared as a business flow of its own, or to describe a role for a process that spans domains.
+**What would change it.** An assistant that books a delivery, changes an order and issues a credit note in one conversation orchestrates three domains from outside. Each call is conformant, and the process as a whole has no owner in the estate, so if the third call fails, nothing compensates the first two. The model may need to say that such a sequence is declared as a business flow of its own, or to describe a role for a process that spans domains.
 
 **Evidence wanted.** Incidents where a sequence of valid calls by an agent left the estate in an inconsistent state, and how the organization found the owner.
 
@@ -172,7 +172,7 @@ Each question is developed below: the position the model takes today, why it tak
 
 **Why.** Drop the second identity and every action is attributed to a program. Who asked? No access rule could tell.
 
-**What would change it.** The six families contain no principle on identity, authorization or the protection of data. Access is treated through ownership ([A4](/principles/a-separation-of-responsibilities)), the single access point ([A3](/principles/a-separation-of-responsibilities)) and declaration ([F1](/principles/f-governance)). That was thin before agents, and agents make it visible: an agent that delegates to another agent, which calls a tool for a customer, needs a rule the model does not give. A seventh family on security is a candidate change.
+**What would change it.** The six families contain no principle on identity, authorization or the protection of data. Access is treated through ownership ([A4](/principles/a-separation-of-responsibilities)), the single access point ([A3](/principles/a-separation-of-responsibilities)) and declaration ([F1](/principles/f-governance)). That was thin before agents, and agents make it visible. An agent that delegates to another agent, which calls a tool for a customer, needs a rule the model does not give. A seventh family on security is a candidate change.
 
 **Evidence wanted.** Access rules that organizations had to write for agents and could not derive from the existing principles.
 
@@ -184,7 +184,7 @@ Each question is developed below: the position the model takes today, why it tak
 
 **Why.** A system, in the sense of the model, is the master of business objects. A model service holds none, so the single access point of A3 has no object to protect there. Requiring a connector would also force an entry that extracts with a model to call a connector, which [C1](/principles/c-circulation) forbids.
 
-**What would change it.** Model services that keep data of the estate, through fine-tuning, memory or a retrieval index, start to hold copies in the sense of [B4](/principles/b-contracts-and-data). Several components sharing one service also meet the problems a connector solves: quotas per caller, a single place to change provider. A shared inference component, with its own role or as a connector, may then be the better answer.
+**What would change it.** Model services that keep data of the estate, through fine-tuning, memory or a retrieval index, start to hold copies in the sense of [B4](/principles/b-contracts-and-data). Several components sharing one service also meet the problems a connector solves, which are quotas per caller and a single place to change provider. A shared inference component, with its own role or as a connector, may then be the better answer.
 
 **Evidence wanted.** Estates that centralized access to models and those that did not, with what each cost at the first change of provider.
 

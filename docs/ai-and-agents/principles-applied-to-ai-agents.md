@@ -1,7 +1,7 @@
 ---
 title: The Principles Applied to AI Agents
 sidebar_position: 2
-description: "The 29 integration principles read for AI agents and model inference: which hold as written, which need a reading, and seven extra checks."
+description: "The 29 integration principles read for AI agents and model inference, showing which hold as written and which need a reading, with seven extra checks."
 keywords: ["AI agents", "agentic integration", "integration architecture", "tool access for agents", "LLM in integration", "Model Context Protocol"]
 image: /img/previews/ai-and-agents.png
 ---
@@ -10,13 +10,13 @@ This page reads each of the twenty-nine principles for a chain that involves an 
 
 No principle is withdrawn or weakened for agents. A chain with an agent is reviewed with the same [conformance checklist](/model/conformance-checklist), completed by the checks at the end of this page.
 
-![The 29 principles read for agents: 21 hold, 7 need a reading, 1 is strained](/img/diagrams/430-principles-status-for-agents.drawio.png)
+![For agents, 21 of the 29 principles hold, 7 need a reading, 1 is strained](/img/diagrams/430-principles-status-for-agents.drawio.png)
 
 ## A · Separation of responsibilities
 
 | Id | Reading for agents | Status |
 |---|---|---|
-| A1 | A model used in an adapter extracts and translates; it does not choose. Filling a missing field with a likely value, or picking between two readings of an ambiguous document, is a decision: the adapter rejects or asks, and the business flow decides | Reading |
+| A1 | A model used in an adapter extracts and translates; it does not choose. Filling a missing field with a likely value, or picking between two readings of an ambiguous document, is a decision, so the adapter rejects or asks, and the business flow decides | Reading |
 | A2 | The prompt and the examples that turn one external format into the published language live in one component. Two components that each "understand supplier invoices" with their own prompt are two translators of one format | Holds |
 | A3 | An agent reaches an object of a system through its connector, by way of an entry and a flow. Generated queries against the database of a system are direct access | Holds |
 | A4 | An agent has an owner, who answers for its actions and its accesses. The prompt, the tool list and the model version are owned like code. An agent is never the owner of anything | Holds |
@@ -65,7 +65,7 @@ No principle is withdrawn or weakened for agents. A chain with an agent is revie
 | Id | Reading for agents | Status |
 |---|---|---|
 | F1 | Agents, their tools, their model versions and their accesses are declared in the catalog. Discovering an operation in the catalog does not grant it | Holds |
-| F2 | Limits on agents are executable: allowed tools, quotas, maximum steps, operations that need approval. A written policy an agent is asked to respect is not a control | Holds |
+| F2 | Limits on agents are executable, in the form of allowed tools, quotas, maximum steps and operations that need approval. A written policy an agent is asked to respect is not a control | Holds |
 | F3 | The correlation identifier crosses the agent. Each call carries the identity of the agent and of the person it acts for, and each decision is recorded with the model version | Reading |
 | F4 | The calls an agent really makes are compared with the tools declared for it. A tool granted and never used is removed | Holds |
 | F5 | The model names no vendor of models and no agent protocol. Each implementation shows how its agents satisfy each principle | Holds |

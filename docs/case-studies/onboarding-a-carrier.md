@@ -1,7 +1,7 @@
 ---
 title: Onboarding a New Carrier
 sidebar_position: 7
-description: "Adding a carrier's hourly tracking files with no new connector: a new source in an existing entry, a reviewed schema and a declared outgoing path."
+description: "Adding a carrier's hourly tracking files with no new connector, through a new source in an existing entry, a reviewed schema and a declared outgoing path."
 keywords: ["integration case study", "ERP integration", "EDI integration", "integration architecture"]
 image: /img/previews/case-studies.png
 ---
@@ -87,10 +87,10 @@ Partner files are already read by the EDI entry, so that is where the new source
 
 ## Governance applied
 
-- No new connector: only an input channel is added, built from an existing building block.
+- There is no new connector. Only an input channel is added, built from an existing building block.
 - The credential of the carrier is stored in the vault and readable by the entry only.
-- The outgoing path toward the server of the carrier goes through the controlled gateway: decided by the design authority, carried out by the platform team.
-- The new schema `ShipmentTracking` is reviewed by the design authority before publication ([F2](/principles/f-governance): a new published language is one of the decisions that are not automated).
+- The outgoing path toward the server of the carrier goes through the controlled gateway, a path decided by the design authority and carried out by the platform team.
+- The new schema `ShipmentTracking` is reviewed by the design authority before publication ([F2](/principles/f-governance), since a new published language is one of the decisions that are not automated).
 
 ![Who decides what when a carrier is added](/img/diagrams/327-carrier-governance.drawio.png)
 

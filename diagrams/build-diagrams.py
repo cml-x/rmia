@@ -65,7 +65,7 @@ d.edge("flow", "flow2", "never", via=[(340, 200), (340, 250)], color=RED, dashed
 d.write()
 
 # 03: the anatomy of an integration chain, with the triggers each role owns
-d = Diagram("03-integration-chain-anatomy", "Anatomy of an integration chain: who owns which trigger", 1320, 520)
+d = Diagram("03-integration-chain-anatomy", "Anatomy of an integration chain, with the owner of each trigger", 1320, 520)
 d.box("t-req", "<b>Request or file</b><br>sent by an emitter", 40, 70, 200, 56, "ext")
 d.box("t-poll", "<b>File fetched</b><br>from a partner, at intervals", 260, 70, 200, 56, "ext")
 d.box("t-time", "<b>Business schedule</b><br>closing, effective date", 520, 70, 220, 56, "ext")
@@ -89,10 +89,10 @@ d.edge("cnx", "t-items", "publishes changes", via=[(900, 340), (900, 446)], colo
 d.write()
 
 # 30: the reference implementation as a whole
-d = Diagram("30-reference-implementation-map", "The reference implementation: where each mechanism sits", 1320, 700)
+d = Diagram("30-reference-implementation-map", "Where each mechanism sits in the reference implementation", 1320, 700)
 d.box("consumers", "<b>Web, mobile, partners</b>", 40, 60, 260, 50, "ext")
 d.box("gw", "<b>API gateway</b><br>north-south traffic", 40, 140, 260, 56)
-d.box("cluster", "Kubernetes cluster · service mesh: mutual TLS, deny by default", 20, 220, 900, 310, "layer")
+d.box("cluster", "Kubernetes cluster · service mesh with mutual TLS, deny by default", 20, 220, 900, 310, "layer")
 d.box("en", "<b>Entries</b><br>Camel, one per channel", 20, 50, 260, 60, "box", "cluster")
 d.box("fl", "<b>Business flows</b><br>Camel, one application per domain", 320, 50, 260, 60, "accent", "cluster")
 d.box("cx", "<b>Connectors</b><br>Camel, one per system", 620, 50, 260, 60, "box", "cluster")
@@ -120,14 +120,14 @@ d.edge("git", "cat", "generates", via=[(150, 626), (150, 670), (1090, 670), (109
 d.write()
 
 # 31: the five triggers, their owner, single execution and absence watch
-d = Diagram("31-trigger-typology", "Five triggers: owner, single execution, absence watch", 1320, 580)
+d = Diagram("31-trigger-typology", "Five triggers with their owner, single execution and absence watch", 1320, 580)
 for x, w, label in [(40, 240, "Trigger"), (340, 240, "Owner"), (640, 300, "Single execution"), (1000, 280, "Absence watch")]:
     d.box("h" + str(x), f"<b>{label}</b>", x, 60, w, 30, "text")
 ROWS = [
     ("Request", "Entry", "box", "One replica handles each request", "Traffic far below its usual level"),
     ("File", "Entry", "box", "Single consumer and a shared idempotent registry", "Expected file missing at its deadline"),
     ("Time", "Business flow", "accent", "Leader lease, or a job that forbids concurrent runs", "Run not started or not finished in its window"),
-    ("Event", "Subscribing flow", "accent", "Consumer group: one consumer per partition", "Consumer lag above a threshold"),
+    ("Event", "Subscribing flow", "accent", "Consumer group with one consumer per partition", "Consumer lag above a threshold"),
     ("Data change", "Connector of the system", "box", "Single consumer and a persisted resume point", "No change over a period that always has some"),
 ]
 for i, (trig, owner, kind, once, absence) in enumerate(ROWS):
@@ -164,7 +164,7 @@ d.edge("gw", "cx", "never exposed", via=[(400, 350), (400, 410), (1000, 410), (1
 d.write()
 
 # 33: the service mesh between namespaces and toward the ERP
-d = Diagram("33-service-mesh", "Service mesh: every call identified and allowed explicitly", 1320, 600)
+d = Diagram("33-service-mesh", "In the service mesh, every call is identified and allowed explicitly", 1320, 600)
 d.box("ns1", "sales-flows", 40, 80, 300, 150, "layer")
 d.box("f1", "<b>sales-flow</b>", 20, 50, 260, 56, "accent", "ns1")
 d.box("ns2", "ecommerce-flows", 40, 300, 300, 150, "layer")
@@ -172,7 +172,7 @@ d.box("f2", "<b>catalog-flow</b>", 20, 50, 260, 56, "box", "ns2")
 d.box("ns3", "system-erp", 480, 80, 400, 370, "layer")
 d.box("cx", "<b>cnx-erp</b>", 20, 60, 200, 60, "box", "ns3")
 d.box("pol", "<b>Authorization policy</b>, in the namespace of the connector<br>sales-flow: GET /stocks, POST /orders<br>catalog-flow: GET /stocks", 20, 160, 360, 80, "soft", "ns3")
-d.box("deny", "Empty policy: everything else is refused", 20, 270, 360, 56, "box", "ns3")
+d.box("deny", "Empty policy, so everything else is refused", 20, 270, 360, 56, "box", "ns3")
 d.box("egress", "<b>Egress gateway</b><br>fixed address", 960, 190, 160, 60)
 d.box("erp", "<b>ERP</b>", 1170, 180, 120, 80, "db")
 d.box("other", "Any other workload", 40, 500, 280, 56, "ext")
@@ -184,7 +184,7 @@ d.edge("other", "erp", "refused", via=[(320, 528), (1230, 528), (1230, 260)], co
 d.write()
 
 # 34: one producer per topic, schemas checked, named consumer groups
-d = Diagram("34-event-bus", "Event bus: one producer per topic, named consumers", 1320, 520)
+d = Diagram("34-event-bus", "An event bus with one producer per topic and named consumers", 1320, 520)
 d.box("reg", "<b>Schema registry</b><br>backward compatibility enforced", 340, 60, 300, 56)
 d.box("cx", "<b>cnx-erp</b><br>the only producer", 40, 200, 200, 60)
 d.box("kafka", "Kafka cluster", 300, 160, 380, 300, "broker")
@@ -246,7 +246,7 @@ d.edge("fl", "s0", "never a synchronous call", via=[(360, 160), (480, 160), (480
 d.write()
 
 # 37: what an entry does at the border
-d = Diagram("37-camel-entries", "An entry at the border: validate, normalize, correlate", 1320, 500)
+d = Diagram("37-camel-entries", "An entry at the border validates, normalizes and correlates", 1320, 500)
 d.box("en", "Entries · one channel per emitter", 340, 50, 520, 330, "layer")
 for i, label in enumerate(["<b>Web shop</b> · REST,<br>through the API gateway", "<b>Carrier</b> · SFTP", "<b>Distributor</b> · EDI"]):
     d.box(f"ch{i}", label, 40, 80 + i * 100, 220, 56, "ext")
@@ -308,11 +308,11 @@ for i, label in enumerate(LOCKS):
     prev = k
 d.box("erp", "<b>ERP</b>", 1150, 392, 120, 76, "db")
 d.edge(prev, "erp")
-d.box("proof", "Proof: a scheduled test calls the ERP from another namespace and passes only if the call fails", 230, 500, 884, 50, "ext")
+d.box("proof", "As proof, a scheduled test calls the ERP from another namespace and passes only if the call fails", 230, 500, 884, 50, "ext")
 d.write()
 
 # 40: reusing an access, and comparing the declared map with reality
-d = Diagram("40-governance", "Governance: the access request circuit and the observed map", 1320, 580)
+d = Diagram("40-governance", "Governance through the access request circuit and the observed map", 1320, 580)
 d.box("l1", "<b>Reusing an access</b>", 40, 50, 600, 30, "text")
 REQ = [("q0", "Requesting team", "ext"), ("q1", "<b>Catalog</b><br>find the operation or topic", "box"),
        ("q2", "<b>Pull request</b><br>in the owner's repository", "box"), ("q3", "<b>Owner approves</b><br>security consulted if sensitive", "accent"),
@@ -334,7 +334,7 @@ for i, label in enumerate(["<b>Observed, not declared</b><br>an anomaly to inves
 d.write()
 
 # 41: how a change to the model is proposed and decided
-d = Diagram("41-change-process", "Proposing a change: from a case to a decision", 1320, 470)
+d = Diagram("41-change-process", "A proposed change goes from a case to a decision", 1320, 470)
 STEPS = [("c0", "<b>A real case</b><br>a chain, a cost, a derogation", "ext"), ("c1", "<b>Issue</b><br>names the page and the identifier", "box"),
          ("c2", "<b>Discussion</b><br>evidence, alternatives", "box"), ("c3", "<b>Pull request</b><br>refers to the issue", "box"),
          ("c4", "<b>Maintainers decide</b><br>merge or close, with the reason", "accent")]
@@ -342,7 +342,7 @@ for i, (k, label, kind) in enumerate(STEPS):
     d.box(k, label, 40 + i * 250, 80, 210, 64, kind)
     if i:
         d.edge(STEPS[i - 1][0], k)
-d.box("small", "<b>Small correction</b><br>typo, link, clearer sentence: pull request without issue", 290, 340, 460, 56)
+d.box("small", "<b>Small correction</b><br>typo, link, clearer sentence, by pull request without issue", 290, 340, 460, 56)
 d.edge("small", "c4", via=[(750, 368), (1290, 368), (1290, 112), (1250, 112)])
 d.box("lvl", "<b>Level change or withdrawal</b><br>open for comments at least two weeks", 790, 230, 460, 56, "soft")
 d.edge("c3", "lvl", via=[(895, 144), (895, 230)], color=BLUE, dashed=True, straight=True)

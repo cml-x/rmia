@@ -6,13 +6,13 @@ keywords: ["integration patterns", "enterprise integration patterns", "event-dri
 image: /img/previews/patterns.png
 ---
 
-Items, prices, customers, stores: several flows need the same reference data. Rather than letting each of them read the master system, the master publishes every change as a complete fact and each flow keeps its own copy. Load on the master stops growing with the number of consumers. And when the master goes down, consumers carry on.
+Several flows need the same reference data, such as items, prices, customers and stores. Rather than letting each of them read the master system, the master publishes every change as a complete fact and each flow keeps its own copy. Load on the master stops growing with the number of consumers. And when the master goes down, consumers carry on.
 
-![Reference data: one producer, complete events, a local copy per consumer](/img/diagrams/11-reference-data-by-events.drawio.png)
+![Reference data from one producer, as complete events, with a local copy per consumer](/img/diagrams/11-reference-data-by-events.drawio.png)
 
 ## Context
 
-![Without the pattern: the load on the master grows with each consumer](/img/diagrams/227-reference-data-context.drawio.png)
+![Without the pattern, the load on the master grows with each consumer](/img/diagrams/227-reference-data-context.drawio.png)
 
 Items and their prices are wanted by the web shop, the warehouse and reporting alike. If each one reads the ERP, every new consumer adds load there, and all of them depend on its availability. Worse, the consumers pick the timing (the web shop at every page view, reporting in a heavy nightly query, a new mobile application at a peak nobody planned).
 
@@ -41,7 +41,7 @@ Events suit reference data well. Changes are rare compared with reads. Each chan
 
 1. A buyer changes the price and the description of item 40231 in the ERP.
 2. `cnx-erp` detects the change, reads the complete item, translates it into the published language of the catalog domain and publishes it on `erp.item.changed` with the key `40231`.
-3. `catalog-flow` receives the event and replaces its copy of item 40231 with the new state. It does not compute a difference: the event is the item.
+3. `catalog-flow` receives the event and replaces its copy of item 40231 with the new state. It does not compute a difference, because the event is the item.
 4. `logistics-flow` receives the same event and updates the dimensions and the weight it uses for preparation. It ignores the price.
 5. Reporting, newly connected, read the compacted topic from the start last week and has been following the events since.
 6. At night, the reconciliation compares item codes, prices and a fingerprint of each item between the ERP and the copy of the web shop. Above 0.1 % of differences (an illustrative threshold), it alerts the owner of the copy.
@@ -58,7 +58,7 @@ What does an event carry? That choice decides most of the pattern's value ([C3](
 | The changed fields only | Each consumer must hold the previous state to apply the change; a lost event corrupts the copy until the next change of that item |
 | The complete state of the object | Each event is enough on its own; a lost event is repaired by the next one; a replay rebuilds a copy |
 
-Complete events weigh more, though rarely enough to matter: an item, a customer or a price list line stays far below the 1 MB Kafka accepts by default. Very large objects are the exception. For a catalog with thousands of variants, the event carries one reasonable unit (a product with its variants) and never a whole file.
+Complete events weigh more, though rarely enough to matter. An item, a customer or a price list line stays far below the 1 MB Kafka accepts by default. Very large objects are the exception. For a catalog with thousands of variants, the event carries one reasonable unit (a product with its variants) and never a whole file.
 
 ## Variants
 
@@ -102,8 +102,8 @@ In exchange, consistency turns eventual, and a copy may briefly lag. Each consum
 ## When not to use it
 
 - The decision needs the value at this instant and a stale value costs money, such as a stock level for the last unit of a rare item. Read it synchronously through the connector, or reserve it.
-- The data is read once, by one consumer, at a known time: an extraction may be simpler.
-- The data changes more often than it is read, such as a sensor value: a stream of measurements is a different problem.
+- The data is read once, by one consumer, at a known time. An extraction may be simpler.
+- The data changes more often than it is read, such as a sensor value. A stream of measurements is a different problem.
 
 ## How to verify
 

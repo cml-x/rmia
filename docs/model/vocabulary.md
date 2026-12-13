@@ -18,14 +18,14 @@ Terms are grouped by subject. Within a group, they appear in the order in which 
 
 | Term | Definition | Not to be confused with |
 |---|---|---|
-| **System** | An application that holds its own data and business rules (ERP, WMS, CRM). An external partner is treated as a system. | A component: a system is integrated, a component integrates |
-| **Core system** | A system whose failure or overload stops the business, and which the model protects first: usually the ERP, sometimes the WMS or the billing system | A master system: a system can be master of a piece of data without being core |
+| **System** | An application that holds its own data and business rules (ERP, WMS, CRM). An external partner is treated as a system. | A component, which integrates where a system is integrated |
+| **Core system** | A system whose failure or overload stops the business, and which the model protects first, usually the ERP, sometimes the WMS or the billing system | A master system, since a system can be master of a piece of data without being core |
 | **Master system** | The system that is authoritative for a given piece of data. Each piece of data has exactly one master system. | The system that holds the most copies of the data |
-| **Emitter** | Anyone who sends something into the estate without being integrated as a system on that path: a partner who drops files, a web shop, a mobile application | A system reached through a connector. A partner who both sends and receives is an emitter for one direction and a system for the other |
+| **Emitter** | Anyone who sends something into the estate without being integrated as a system on that path, for example a partner who drops files, a web shop, a mobile application | A system reached through a connector. A partner who both sends and receives is an emitter for one direction and a system for the other |
 | **Domain** | A coherent business scope (sales, logistics, finance), with its own vocabulary, its own processes and an owner. | A department of the organization chart, or a system |
 | **Owner** | A named team that decides how an element (component, contract, trigger, access) evolves, and answers for it. | A consumer, who is consulted and does not decide |
 | **Business owner** | The person in a domain who decides on the rules of a process and receives business alerts, such as the absence of an expected file | The technical owner, who answers for the component that runs the process |
-| **Design authority** | The small group that decides what cannot be automated: a new system, a change to a published language, a derogation ([F2](/principles/f-governance)) | A review board that approves every change |
+| **Design authority** | The small group that decides what cannot be automated, namely a new system, a change to a published language or a derogation ([F2](/principles/f-governance)) | A review board that approves every change |
 
 ## Components
 
@@ -36,10 +36,10 @@ Terms are grouped by subject. Within a group, they appear in the order in which 
 | **Entry** | A component that receives what an external emitter sends and translates it into the published language of a domain. It makes no business decision. | An API gateway, which routes and protects traffic without translating formats |
 | **Business flow** | A component that carries the logic of a business process of a domain. It handles published languages only, never an external format. | An integration chain, which may cross several components |
 | **Connector** | A component that gives access to a coherent set of objects of a system. It translates between the published language and the format of the system, and publishes the changes of the system. It makes no business decision. | A technical driver or client library, which knows a protocol and nothing of the objects |
-| **Adapter** | The generic term for entries and connectors: the two roles that translate formats. | A business flow, which translates only between published languages |
-| **Event bus** | A durable, asynchronous transport that decouples those who publish from those who subscribe. | A fourth layer: the bus holds no logic and has no role |
+| **Adapter** | The generic term for entries and connectors, the two roles that translate formats. | A business flow, which translates only between published languages |
+| **Event bus** | A durable, asynchronous transport that decouples those who publish from those who subscribe. | A fourth layer, because the bus holds no logic and has no role |
 | **Integration chain** | The whole sequence, from the initial trigger to the final effect, which may cross several components. | A business flow, which is one component |
-| **Profile** | The configuration of one emitter inside an entry shared by several emitters of the same standard: its identifier, its options, its expected window | A new entry: a profile adds an emitter without code |
+| **Profile** | The configuration of one emitter inside an entry shared by several emitters of the same standard, made of its identifier, its options and its expected window | A new entry, whereas a profile adds an emitter without code |
 | **Quota** | The share of the capacity of a system granted to one consumer of its connector, set by the owner of the system | A rate limit applied at the border to emitters |
 
 ## Contracts and data
@@ -49,11 +49,11 @@ Terms are grouped by subject. Within a group, they appear in the order in which 
 | Term | Definition | Not to be confused with |
 |---|---|---|
 | **Published language** | The contractual representation of the objects of a domain (Order, Item), used between components. The "common model" is the set of the published languages of the domains. | An enterprise-wide canonical model, shared by every domain |
-| **Contract** | A versioned description of what a component offers: operations, events, schemas, service level. It is the only commitment components can hold each other to. | The documentation of an implementation, which may change without notice |
-| **Compatible change** | A change to a contract that no existing consumer can notice: an optional field, a new operation, a new event | A change that passes the schema check but changes a meaning ([Q9](/model/limits-and-open-questions)) |
-| **Breaking change** | A change that at least one consumer can notice: a field removed or renamed, a constraint tightened, a meaning changed. It creates a new major version. | A change of the inside of a component, which is invisible behind its contract |
+| **Contract** | A versioned description of what a component offers in operations, events, schemas and service level. It is the only commitment components can hold each other to. | The documentation of an implementation, which may change without notice |
+| **Compatible change** | A change to a contract that no existing consumer can notice, such as an optional field, a new operation, a new event | A change that passes the schema check but changes a meaning ([Q9](/model/limits-and-open-questions)) |
+| **Breaking change** | A change that at least one consumer can notice, such as a field removed or renamed, a constraint tightened, a meaning changed. It creates a new major version. | A change of the inside of a component, which is invisible behind its contract |
 | **Contract test** | A test written from the expectations of one consumer and run at each change of the provider. A change that breaks one is breaking by definition. | A test of the provider written by its own team, which checks what it does and says nothing of what others need |
-| **Local copy** | A projection of master data, kept by a component from events. It is derived: never modified locally, never republished as the truth. | A cache with a lifetime, which is refilled by calling the source |
+| **Local copy** | A projection of master data, kept by a component from events. It is derived, so it is never modified locally and never republished as the truth. | A cache with a lifetime, which is refilled by calling the source |
 | **Service level** | The commitments of a contract on availability, delay, volume and support hours | The criticality class, which sets how fast incidents are handled |
 
 ## Triggering and messages
@@ -62,16 +62,16 @@ Terms are grouped by subject. Within a group, they appear in the order in which 
 
 | Term | Definition | Not to be confused with |
 |---|---|---|
-| **Trigger** | What starts a processing. Five types: request, file, time, event, data change. | The technical means of detecting it, such as polling a folder |
+| **Trigger** | What starts a processing. The five types are request, file, time, event and data change. | The technical means of detecting it, such as polling a folder |
 | **Business schedule** | A trigger of the type time that expresses a business calendar, such as the monthly close. It belongs to the business flow. | A technical polling frequency, which belongs to the role that acquires |
 | **Data change** | A trigger born inside a system when one of its objects changes, a creation or a deletion included. It belongs to the connector of that system. | An event, which is the published form of the change |
-| **Command** | A message that expresses an intention ("do this"), sent to a single recipient. | An event: a command can be refused, an event records what happened |
+| **Command** | A message that expresses an intention ("do this"), sent to a single recipient. | An event, which records what happened while a command can be refused |
 | **Event** | A message that expresses a fact that happened ("this occurred"), meant for subscribers the emitter does not know. | A notification that only names the object and sends every subscriber back to the source ([C3](/principles/c-circulation)) |
-| **Document** | A batch of data (a file, an extraction) carried by reference: the message holds only its location and its fingerprint. | A message whose content is the data itself |
+| **Document** | A batch of data (a file, an extraction) carried by reference, the message holding only its location and its fingerprint. | A message whose content is the data itself |
 | **Fingerprint** | A hash of the content of a document, used to detect a duplicate and to check integrity | The name of the file, which a partner may reuse for different content |
 | **Wait** | The persisted state of a processing suspended until a fact or a date, such as an acknowledgment or an effective date. | A blocked thread or a timer in memory, which is lost when the component restarts |
 | **Deadline** | The date or delay after which a wait or an expected trigger is overdue, with the action planned when it passes | A timeout on a call |
-| **Window** | The period in which a trigger is expected or allowed, with its time zone: before 10:00 on working days | A deadline: a window opens and closes, a deadline only expires |
+| **Window** | The period in which a trigger is expected or allowed, with its time zone, for example before 10:00 on working days | A deadline, which only expires, whereas a window opens and closes |
 
 ## Reliability
 
@@ -96,7 +96,7 @@ Terms are grouped by subject. Within a group, they appear in the order in which 
 | Term | Definition | Not to be confused with |
 |---|---|---|
 | **Orchestration** | One business flow that drives the steps of a process inside a domain and knows their order | Choreography |
-| **Choreography** | Flows of several domains that answer each other's events, without one of them driving the whole | A chain without an owner: each flow keeps its owner, and the chain stays visible through its identifier |
+| **Choreography** | Flows of several domains that answer each other's events, without one of them driving the whole | A chain without an owner, as each flow keeps its owner and the chain stays visible through its identifier |
 | **Correlation identifier** | The identifier of the integration chain, created at the trigger and carried by every message it causes ([F3](/principles/f-governance)) | The idempotency key, which identifies a business object |
 | **Resume point** | The position from which a connector that polls a system starts again after a stop, so that no change is lost or read twice | A timestamp of the last run, which misses changes made during the run |
 

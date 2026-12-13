@@ -9,7 +9,7 @@ image: /img/previews/principles.png
 
 Six principles keep the estate readable and its rules applied. Machines check most of them, and a committee only decides what no check can settle.
 
-![The six principles of family F around the catalog: declarations, automatic checks, derogations, traces and the observed map](/img/diagrams/138-f-family-overview.drawio.png)
+![The six principles of family F around the catalog, with declarations, automatic checks, derogations, traces and the observed map](/img/diagrams/138-f-family-overview.drawio.png)
 
 | Id | Principle | Level |
 |---|---|---|
@@ -30,7 +30,7 @@ Families A to E describe a good estate. This one is about keeping it good. Estat
 
 ### Why
 
-Declare first, or the estate stops being readable. Documentation written afterwards is late by nature, and nothing checks it. When the deployment requires the declaration, the declaration is current by construction: without it, nothing runs.
+Declare first, or the estate stops being readable. Documentation written afterwards is late by nature, and nothing checks it. When the deployment requires the declaration, the declaration is current by construction, because without it nothing runs.
 
 From those declarations the catalog is built, and it answers what every integration team gets asked. Who uses `cnx.erp.customer.read`? What does `sales-flow` depend on? Who owns `erp.item.changed`, and what breaks if the ERP stops?
 

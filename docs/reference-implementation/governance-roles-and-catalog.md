@@ -8,7 +8,7 @@ image: /img/previews/reference-implementation.png
 
 Governance rests on automatic policies; people only handle the decisions that shape the estate. This page gives the roles, the lifecycle of a flow, the catalog, the classes of criticality, the observability that compares the declared estate with the real one, and the circuit that lets teams reuse what exists.
 
-![Governance: the access request circuit and the observed map](/img/diagrams/40-governance.drawio.png)
+![Governance through the access request circuit and the observed map](/img/diagrams/40-governance.drawio.png)
 
 ## Roles
 
@@ -44,21 +44,21 @@ R = does the work, A = decides and is accountable, C = consulted, I = informed.
 
 In a small organization one team may hold several roles. The rule is that a name appears in each A cell.
 
-![One accountable role per activity: granting access to a connector](/img/diagrams/416-governance-one-accountable.drawio.png)
+![One accountable role per activity when granting access to a connector](/img/diagrams/416-governance-one-accountable.drawio.png)
 
 ## Lifecycle of a flow
 
-1. **Declare** in Git: the route, its topics, its mesh access rights, its gateway API and its catalog entry, in the same pull request.
-2. **Validate** automatically: policies, schema compatibility, tests.
-3. **Deploy** by GitOps: Argo CD aligns the cluster, domain by domain.
-4. **Observe**: traces, metrics, error queue, comparison with the declared map.
-5. **Retire**: a flow without an owner or without traffic is reviewed, then removed with its access rights and its topics.
+1. **Declare** in Git the route, its topics, its mesh access rights, its gateway API and its catalog entry, in the same pull request.
+2. **Validate** automatically, with policies, schema compatibility and tests.
+3. **Deploy** by GitOps, where Argo CD aligns the cluster, domain by domain.
+4. **Observe** traces, metrics, the error queue and the comparison with the declared map.
+5. **Retire.** A flow without an owner or without traffic is reviewed, then removed with its access rights and its topics.
 
 ![Lifecycle of a flow](/img/diagrams/417-governance-lifecycle-of-a-flow.drawio.png)
 
 ## The catalog
 
-The catalog is generated from Git and from the Kubernetes labels, never written by hand. For each flow it gives the source, the target, the trigger, the volume, the criticality, the owners, the systems called and the topics produced and consumed. It answers the questions asked during an incident or a change: who uses this operation, what breaks if this system stops, who owns this stream.
+The catalog is generated from Git and from the Kubernetes labels, never written by hand. For each flow it gives the source, the target, the trigger, the volume, the criticality, the owners, the systems called and the topics produced and consumed. It answers the questions asked during an incident or a change, such as who uses this operation, what breaks if this system stops and who owns this stream.
 
 ![The catalog is generated, and answers the questions of an incident](/img/diagrams/418-governance-catalog.drawio.png)
 
@@ -70,7 +70,7 @@ The catalog is generated from Git and from the Kubernetes labels, never written 
 | 2 · Important | Price synchronization | Alert during working hours, replay within the day |
 | 3 · Standard | Statistical export | Daily report, scheduled replay |
 
-The class is a label on the deployment, read by the alerting rules: a class 1 flow pages its on-call engineer, a class 3 flow appears in the morning report.
+The class is a label on the deployment, read by the alerting rules, so a class 1 flow pages its on-call engineer and a class 3 flow appears in the morning report.
 
 ![The criticality class routes the alert](/img/diagrams/419-governance-criticality.drawio.png)
 
@@ -85,7 +85,7 @@ The class is a label on the deployment, read by the alerting rules: a class 1 fl
 
 ## Reusing what exists
 
-The rule is "reuse before creating": a new flow starts by searching the catalog for what already exists. An asset can be reused if it is findable, documented, versioned and reachable through a standard request.
+The rule is "reuse before creating", which means a new flow starts by searching the catalog for what already exists. An asset can be reused if it is findable, documented, versioned and reachable through a standard request.
 
 | Asset | Example | Owner | How to reuse it |
 |---|---|---|---|
@@ -96,22 +96,22 @@ The rule is "reuse before creating": a new flow starts by searching the catalog 
 | Camel starter | `integration-starter 2.x` | Platform team | Template of every new project |
 | Policy template | Authorization policy for a connector | Platform team | Copy the template, adapt the sources |
 
-![Reuse before creating: the catalog first](/img/diagrams/421-governance-reuse-before-creating.drawio.png)
+![Reuse before creating starts with the catalog](/img/diagrams/421-governance-reuse-before-creating.drawio.png)
 
 ## The access request circuit
 
-1. The requesting team finds the asset in the catalog: an operation, a topic, a schema.
-2. It opens a pull request in the repository of the owner: its identity added to the authorization policy, or its `KafkaUser` created.
-3. The pull request states the need: operation or topic, expected volume, criticality, whether data is sensitive.
+1. The requesting team finds the asset in the catalog, whether an operation, a topic or a schema.
+2. It opens a pull request in the repository of the owner, which adds its identity to the authorization policy or creates its `KafkaUser`.
+3. The pull request states the need in terms of operation or topic, expected volume, criticality and whether data is sensitive.
 4. The owner approves, or consults security when sensitive data is involved.
 5. The merge deploys the access by GitOps and updates the catalog.
 
 ## Access rules
 
-- Least privilege: an access covers precise operations (path and HTTP method) or a precise topic, read-only by default.
-- One identity per application: a service account and a `KafkaUser` per application, never shared between teams.
-- Named and traceable: each access has its originating pull request, its requester and its date.
-- Periodic review: each quarter, an access without observed traffic is proposed for removal.
+- Least privilege means an access covers precise operations (path and HTTP method) or a precise topic, read-only by default.
+- One identity per application, made of a service account and a `KafkaUser`, never shared between teams.
+- Every access is named and traceable through its originating pull request, its requester and its date.
+- A periodic review each quarter proposes for removal any access without observed traffic.
 
 ## Signs of bad reuse
 

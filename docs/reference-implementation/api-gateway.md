@@ -1,7 +1,7 @@
 ---
 title: API Gateway for North-South Traffic
 sidebar_position: 4
-description: "The API gateway as the only door for north-south traffic: authentication, quotas, versions, and only entries exposed, never connectors."
+description: "The API gateway as the only door for north-south traffic, with authentication, quotas and versions, exposing entries and never connectors."
 keywords: ["Apache Camel", "Apache Kafka", "Kubernetes", "service mesh", "API gateway", "GitOps"]
 image: /img/previews/reference-implementation.png
 ---
@@ -12,13 +12,13 @@ Web shops, mobile applications and partners all come in through one door, the AP
 
 ## Concepts
 
-*North-south traffic* enters or leaves the system; east-west traffic flows between internal services and is governed by the [service mesh](/reference-implementation/service-mesh). Toward the outside, the gateway acts as a *facade*: services behind it can be split, merged or moved without any consumer noticing. It also carries *API lifecycle management*, where publication, versioning, deprecation and retirement each get an announcement and a date. And every API has a *contract*, an OpenAPI specification that is authoritative over any wiki page or code comment.
+*North-south traffic* enters or leaves the system; east-west traffic flows between internal services and is governed by the [service mesh](/reference-implementation/service-mesh). Toward the outside, the gateway acts as a *facade*, so services behind it can be split, merged or moved without any consumer noticing. It also carries *API lifecycle management*, where publication, versioning, deprecation and retirement each get an announcement and a date. And every API has a *contract*, an OpenAPI specification that is authoritative over any wiki page or code comment.
 
 ## What the gateway does
 
 | Function | Purpose |
 |---|---|
-| Authentication and authorization of consumers | OAuth2, OpenID Connect or API keys: each consumer is identified before any call reaches the cluster |
+| Authentication and authorization of consumers | OAuth2, OpenID Connect or API keys, so that each consumer is identified before any call reaches the cluster |
 | Quotas and rate limiting per consumer | A consumer that sends too much is slowed down at the door, before it loads an entry or a system |
 | Versioning and routing | `/v1` and `/v2` of the same API are routed to the matching version of the entry |
 | Developer portal and catalog | Consumers find the APIs, their specifications and the way to request access |
@@ -31,7 +31,7 @@ Put simply, the gateway decides who may come in, and the entry decides what is v
 
 ## Only entries are exposed
 
-Only the APIs of entries get published. Sooner or later a partner asks to call "the ERP API" directly, and the answer stays no: [C1](/principles/c-circulation), applied at the border, says the outside reaches an entry, the entry a flow, and only the flow a connector.
+Only the APIs of entries get published. Sooner or later a partner asks to call "the ERP API" directly, and the answer stays no. [C1](/principles/c-circulation), applied at the border, says the outside reaches an entry, the entry a flow, and only the flow a connector.
 
 | Exposed | Never exposed |
 |---|---|
@@ -60,7 +60,7 @@ Suppose the web entry breaks its contract. Its new version is deployed beside th
 
 Gateway quotas are the first line of protection for everything behind. If a partner's integration loops and fires a thousand requests a second, the gateway slows it down, and the entry, the flow and the ERP connector keep seeing their usual load. Internal callers never pass through the gateway, though. That is why the connector keeps quotas of its own, per caller ([system connectors](/reference-implementation/camel-connectors)).
 
-![Two quotas: at the gateway for the outside, at the connector for the inside](/img/diagrams/376-gateway-quotas.drawio.png)
+![Two quotas, at the gateway for the outside and the connector for the inside](/img/diagrams/376-gateway-quotas.drawio.png)
 
 ## Governance
 
@@ -68,7 +68,7 @@ Gateway quotas are the first line of protection for everything behind. If a part
 - Every exposed API appears in the catalog with its consumers, their quotas and the version they use.
 - A consumer without traffic for a quarter is proposed for removal.
 
-![Exposing an API outside: who decides, who configures](/img/diagrams/377-gateway-governance.drawio.png)
+![Who decides and who configures when an API is exposed outside](/img/diagrams/377-gateway-governance.drawio.png)
 
 ## See also
 

@@ -6,7 +6,7 @@ keywords: ["integration architecture", "layered integration model", "entries", "
 image: /img/previews/model.png
 ---
 
-Draw three layers and you have quietly assumed that every flow starts with a request from outside and goes down to the systems. Scheduled, event-driven and file-based flows break that assumption, and in most information systems they outnumber the requests. Hence what RMIA adds to the layers: triggers, events, batches and waits.
+Draw three layers and you have quietly assumed that every flow starts with a request from outside and goes down to the systems. Scheduled, event-driven and file-based flows break that assumption, and in most information systems they outnumber the requests. Hence RMIA adds triggers, events, batches and waits to the layers.
 
 ![The naive model knows requests, and nothing of what starts without one](/img/diagrams/194-the-naive-model.drawio.png)
 
@@ -22,11 +22,11 @@ Inventory a real estate and the story changes. Take a retailer, as an illustrati
 
 | Initial principle | Blind spot | Consequence |
 |---|---|---|
-| Entries receive requests from outside | A flow can start without a request: at a given hour, on an internal event, when a file is dropped, when the ERP changes | No one owns the trigger; scheduled jobs hide in the code |
-| Dependencies only go downward | An event published by a connector is consumed by a flow: data goes up | The rule looks broken while the architecture is sound; it confuses the direction of dependencies with the direction of data |
+| Entries receive requests from outside | Without any request, a flow can start at a given hour, on an internal event, when a file is dropped, when the ERP changes | No one owns the trigger; scheduled jobs hide in the code |
+| Dependencies only go downward | An event published by a connector is consumed by a flow, so data goes up | The rule looks broken while the architecture is sound; it confuses the direction of dependencies with the direction of data |
 | One message is one unitary request | Files and scheduled processing carry batches of thousands of records | Nothing says how to handle a partial failure, a duplicate file or a file too large for a message |
 | The connector only answers and publishes | To produce events, it must poll the ERP or capture its changes | The connector is also a trigger, which the model does not say |
-| Errors are handled layer by layer | A flow that never starts produces no error: a file that never arrived, a blocked schedule | The absence of an event goes unnoticed |
+| Errors are handled layer by layer | A flow that never starts produces no error, as with a file that never arrived or a blocked schedule | The absence of an event goes unnoticed |
 | One service is one processing | An application often runs as several instances | A scheduled processing runs several times, a file is read twice |
 | Outputs go to systems | A flow also sends files or messages to partners | The status of these outputs, connector or reversed entry, is not defined |
 | Processing is immediate | Some effects must wait for a date, such as a price that applies on the first of the month | The waiting state has no owner |
@@ -49,7 +49,7 @@ Reading that dependencies only go down, a reviewer objects to `cnx-erp` publishi
 
 ![A file is carried by reference, and one bad line rejects one line](/img/diagrams/198-batches.drawio.png)
 
-Four thousand order lines arrive in one distributor file, and one of them names an item that does not exist. Treated as one message, the file fails as a whole: 3,999 good lines wait while someone hunts for the bad one. Next day the distributor sends the file again, and without a fingerprint it is processed twice. [C4](/principles/c-circulation) carries the file by reference, [E1](/principles/e-reliability) recognizes it when it comes back, and [E2](/principles/e-reliability) rejects the one line with its reason and processes the others.
+Four thousand order lines arrive in one distributor file, and one of them names an item that does not exist. Treated as one message, the file fails as a whole, and 3,999 good lines wait while someone hunts for the bad one. Next day the distributor sends the file again, and without a fingerprint it is processed twice. [C4](/principles/c-circulation) carries the file by reference, [E1](/principles/e-reliability) recognizes it when it comes back, and [E2](/principles/e-reliability) rejects the one line with its reason and processes the others.
 
 ### The connector as a trigger
 
@@ -67,13 +67,13 @@ After a change on its side, a partner stops sending its daily file. Nothing fail
 
 ![Three instances, one trigger, one processing](/img/diagrams/201-several-instances.drawio.png)
 
-For availability, a flow runs as three instances, and its schedule fires in each one. Result: the close runs three times, and wherever no idempotency key protects them, so do the invoices. [D4](/principles/d-triggering) requires one processing per trigger whatever the number of instances, and [E1](/principles/e-reliability) makes the processing safe to run again.
+For availability, a flow runs as three instances, and its schedule fires in each one. As a result the close runs three times, and wherever no idempotency key protects them, so do the invoices. [D4](/principles/d-triggering) requires one processing per trigger whatever the number of instances, and [E1](/principles/e-reliability) makes the processing safe to run again.
 
 ### Outputs to partners
 
 ![A partner that sends and receives has an entry and a connector](/img/diagrams/173-a-partner-that-sends-and-receives.drawio.png)
 
-`sales-flow` has to send an order response back to the distributor. Entries take what comes from outside, connectors face systems, and a partner that receives fits neither box. Teams improvise. Before long the same partner has credentials and formats spread over three components. The [anatomy of an integration chain](/model/integration-chain-anatomy) settles it: a partner that receives is reached through a connector, and a partner that sends through an entry.
+`sales-flow` has to send an order response back to the distributor. Entries take what comes from outside, connectors face systems, and a partner that receives fits neither box. Teams improvise. Before long the same partner has credentials and formats spread over three components. The [anatomy of an integration chain](/model/integration-chain-anatomy) settles it. A partner that receives is reached through a connector, and a partner that sends through an entry.
 
 ### Effects at a date
 
@@ -94,11 +94,11 @@ RMIA's correction separates two questions the naive model confused, namely what 
 | Batches | [C4](/principles/c-circulation) carries them by reference, [E2](/principles/e-reliability) tolerates partial failure |
 | The connector as a trigger | The connector owns data changes in its system ([D1](/principles/d-triggering)), without republishing its own writes ([C5](/principles/c-circulation)) |
 | Silent absence | [D3](/principles/d-triggering) turns an absence into an alert |
-| Several instances | [D4](/principles/d-triggering): one execution per trigger |
+| Several instances | [D4](/principles/d-triggering) requires one execution per trigger |
 | Outputs to partners | A partner that receives has a connector ([anatomy of an integration chain](/model/integration-chain-anatomy)) |
-| Effects at a date | [E5](/principles/e-reliability): a wait has an owner and a deadline |
+| Effects at a date | [E5](/principles/e-reliability) gives a wait an owner and a deadline |
 
-Nothing is taken away from the naive roles; they survive unchanged. RMIA adds a second axis, asked of every chain: what starts it, who owns that start, what it carries, and what happens when it does not come. The [anatomy of an integration chain](/model/integration-chain-anatomy) describes that axis, and the [D](/principles/d-triggering) and [E](/principles/e-reliability) families turn it into rules.
+Nothing is taken away from the naive roles; they survive unchanged. RMIA adds a second axis, which asks of every chain what starts it, who owns that start, what it carries, and what happens when it does not come. The [anatomy of an integration chain](/model/integration-chain-anatomy) describes that axis, and the [D](/principles/d-triggering) and [E](/principles/e-reliability) families turn it into rules.
 
 ## See also
 

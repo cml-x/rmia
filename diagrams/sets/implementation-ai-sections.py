@@ -50,32 +50,32 @@ def family(number, slug, title, rows):
     d.write()
 
 
-family(360, "mapping-family-a", "Family A: mechanism and check per principle", [
+family(360, "mapping-family-a", "Mechanism and check per principle of family A", [
     ("A1", "Adapters map formats to the published language;<br>flows read registry schemas only", "Review", "box"),
     ("A2", "One entry per channel, a profile per emitter", "Automatic<br>partner credentials", "soft"),
     ("A3", "The five locks toward the ERP", "Automatic<br>scheduled test", "soft"),
     ("A4", "Mandatory owner label; access policies<br>in the repository of the owner", "Automatic<br>policy", "soft"),
 ])
-family(361, "mapping-family-b", "Family B: mechanism and check per principle", [
+family(361, "mapping-family-b", "Mechanism and check per principle of family B", [
     ("B1", "OpenAPI for operations, registry schemas for events", "Automatic<br>contract tests", "soft"),
     ("B2", "Schemas grouped by owning domain in the registry", "Review", "box"),
     ("B3", "The registry enforces backward compatibility;<br>a breaking change is a new version", "Automatic<br>registry", "soft"),
     ("B4", "One producer per topic, write rights to it only", "Automatic and observed", "soft"),
 ])
-family(362, "mapping-family-c", "Family C: mechanism and check per principle", [
+family(362, "mapping-family-c", "Mechanism and check per principle of family C", [
     ("C1", "Mesh policies allow entry, flow, connector only", "Automatic and observed", "soft"),
     ("C2", "Reference data on topics, local copies in flows", "Review and observed", "box"),
     ("C3", "State transfer; schemas reviewed at publication", "Review", "box"),
     ("C4", "Object storage; events carry a reference<br>and a fingerprint", "Automatic<br>maximum message size", "soft"),
     ("C5", "Connectors skip their own writes;<br>chain identifier in headers", "Observed", "box"),
 ])
-family(363, "mapping-family-d", "Family D: mechanism and check per principle", [
+family(363, "mapping-family-d", "Mechanism and check per principle of family D", [
     ("D1", "Each trigger type implemented in the role that owns it", "Review", "box"),
     ("D2", "Schedules are parameters in Git, with their time zone", "Automatic<br>policy", "soft"),
     ("D3", "An absence alert per trigger, to the business owner", "Automatic", "soft"),
     ("D4", "Master component, leader lease, consumer groups", "Test<br>several instances", "box"),
 ])
-family(364, "mapping-family-e", "Family E: mechanism and check per principle", [
+family(364, "mapping-family-e", "Mechanism and check per principle of family E", [
     ("E1", "Idempotency-Key on writes, business keys on events", "Test<br>full replay", "box"),
     ("E2", "Splitter with per-item errors; a report per batch", "Review", "box"),
     ("E3", "The starter routes failures to the error queue", "Automatic<br>inherited", "soft"),
@@ -83,7 +83,7 @@ family(364, "mapping-family-e", "Family E: mechanism and check per principle", [
     ("E5", "Persisted waits with an expiry action", "Observed", "box"),
     ("E6", "Scheduled reconciliations of critical copies", "Observed", "box"),
 ])
-family(365, "mapping-family-f", "Family F: mechanism and check per principle", [
+family(365, "mapping-family-f", "Mechanism and check per principle of family F", [
     ("F1", "GitOps; catalog generated from Git and labels", "Automatic", "soft"),
     ("F2", "Kyverno or OPA policies at each deployment", "Automatic", "soft"),
     ("F3", "Correlation identifier in HTTP and Kafka headers", "Automatic<br>inherited", "soft"),
@@ -94,7 +94,7 @@ family(365, "mapping-family-f", "Family F: mechanism and check per principle", [
 
 # --- Trigger typology ---------------------------------------------------------------------------
 
-d = Diagram("366-trigger-request", "Request: each request is handled by one replica", 860, 300)
+d = Diagram("366-trigger-request", "Each request is handled by one replica", 860, 300)
 d.box("gw", "<b>API gateway</b>", 40, 120, 150, 60, "ext")
 d.box("svc", "<b>Kubernetes service</b><br>distributes", 250, 120, 170, 60)
 for i, kind in enumerate(("box", "accent", "box")):
@@ -105,7 +105,7 @@ hz(d, "svc", "r1", "one of three")
 hz(d, "r1", "flow")
 d.write()
 
-d = Diagram("367-trigger-file", "File: one reader at a time, and a registry of fingerprints", 880, 360)
+d = Diagram("367-trigger-file", "A file trigger has one reader at a time and a registry of fingerprints", 880, 360)
 d.box("folder", "<b>Partner folder</b><br>file and marker", 40, 130, 160, 60, "ext")
 d.box("r0", "<b>edi-gateway</b> · replica 1<br>holds the lock, reads", 270, 60, 190, 56, "accent")
 d.box("r1", "<b>edi-gateway</b> · replica 2<br>waits", 270, 140, 190, 56)
@@ -120,7 +120,7 @@ d.edge("reg", "dup", via=[(710, 126), (770, 126), (770, 170)])
 d.box("note", "The master component lets one replica consume; another takes over if it stops.", 270, 300, 570, 30, "text")
 d.write()
 
-d = Diagram("368-trigger-time", "Time: the leader fires the schedule, or a job that forbids overlap", 880, 380)
+d = Diagram("368-trigger-time", "A time trigger is fired by the leader, or by a job that forbids overlap", 880, 380)
 d.box("a", "Long-running flow application", 40, 60, 800, 150, "layer")
 d.box("lease", "<b>Kubernetes lease</b><br>elects one leader", 70, 110, 170, 60, "soft")
 d.box("l0", "<b>billing-flow</b> · leader<br>cron route fires", 320, 100, 180, 56, "accent")
@@ -135,7 +135,7 @@ hz(d, "cj", "p0", "starts")
 hz(d, "p0", "p1", "never", **NEVER)
 d.write()
 
-d = Diagram("369-trigger-event", "Event: one partition, one consumer of the group", 880, 340)
+d = Diagram("369-trigger-event", "An event trigger gives each partition one consumer of the group", 880, 340)
 d.box("t", "Kafka · topic erp.item.changed", 40, 60, 300, 250, "layer")
 for i in range(3):
     d.box(f"p{i}", f"<b>Partition {i}</b><br>{('items 4711, 5020', 'items 1203, 7744', 'items 3310, 9001')[i]}", 70, 100 + i * 68, 240, 50, "soft")
@@ -145,7 +145,7 @@ for i in range(3):
     hz(d, f"p{i}", f"c{i}", "assigned" if i == 0 else "", **ASYNC)
 d.write()
 
-d = Diagram("370-trigger-data-change", "Data change: one reader of the changes, and a resume point", 880, 330)
+d = Diagram("370-trigger-data-change", "A data change trigger has one reader of the changes and a resume point", 880, 330)
 d.box("erp", "<b>ERP database</b><br>transaction log", 40, 110, 130, 84, "db")
 d.box("cap", "<b>Change capture</b><br>Debezium, or polling<br>by the connector", 240, 112, 160, 80)
 d.box("cnx", "<b>cnx-erp</b><br>translates, skips the changes<br>it wrote itself", 450, 112, 190, 80, "accent")
@@ -157,7 +157,7 @@ hz(d, "cnx", "bus", **ASYNC)
 v(d, "cap", "rp", "saves", both=True)
 d.write()
 
-d = Diagram("371-trigger-absence-watch", "Absence watch: a declared deadline, then an alert to the owner", 880, 280)
+d = Diagram("371-trigger-absence-watch", "The absence watch follows a declared deadline with an alert to the owner", 880, 280)
 chain(d, [("dec", "<b>Declaration in Git</b><br>file expected by 06:00,<br>deadline 06:30", "soft"),
           ("pol", "<b>Policy</b><br>refuses a trigger<br>without its window", "box"),
           ("watch", "<b>Watch at 06:30</b><br>nothing arrived", "accent"),
@@ -220,7 +220,7 @@ d.edge("e1", "f", via=[(690, 98), (725, 98), (725, 145), (760, 145)])
 d.edge("e2", "f", via=[(690, 220), (725, 220), (725, 175), (760, 175)])
 d.write()
 
-d = Diagram("376-gateway-quotas", "Two quotas: at the gateway for the outside, at the connector for the inside", 880, 330)
+d = Diagram("376-gateway-quotas", "Two quotas, at the gateway for the outside and the connector for the inside", 880, 330)
 d.box("p", "<b>Partner integration</b><br>loops, 1,000 requests<br>a second", 40, 62, 160, 76, "ext")
 d.box("gw", "<b>API gateway</b><br>quota per consumer", 290, 70, 160, 60, "accent")
 d.box("e", "<b>Entry and flow</b><br>normal load", 510, 70, 150, 60)
@@ -234,7 +234,7 @@ v(d, "cnx", "erp")
 d.edge("int", "cnx", via=[(660, 225), (690, 225), (690, 115), (720, 115)])
 d.write()
 
-d = Diagram("377-gateway-governance", "Exposing an API outside: who decides, who configures", 860, 280)
+d = Diagram("377-gateway-governance", "Who decides and who configures when an API is exposed outside", 860, 280)
 d.box("own", "<b>Team that owns the entry</b><br>decides", 40, 100, 200, 60, "accent")
 d.box("pr", "<b>Change in Git</b><br>OpenAPI, owner, criticality", 310, 100, 200, 60)
 d.box("plat", "<b>Platform team</b><br>configures the gateway", 580, 100, 240, 60)
@@ -256,7 +256,7 @@ d.box("cnx", "<b>cnx-erp</b>", 700, 110, 110, 56)
 hz(d, "sf", "s1")
 hz(d, "s1", "s2", "mutual TLS, STRICT")
 hz(d, "s2", "cnx")
-d.box("note", "The application code does not change: the proxy next to each service applies the rules.", 40, 228, 800, 30, "text")
+d.box("note", "The application code does not change, because the proxy next to each service applies the rules.", 40, 228, 800, 30, "text")
 d.write()
 
 d = Diagram("379-mesh-deny-by-default", "Everything is denied, then each access is opened by its owner", 880, 320)
@@ -285,7 +285,7 @@ hz(d, "cf", "o2", y=256)
 hz(d, "cf", "o3", "refused", y=184, **NEVER)
 d.write()
 
-d = Diagram("381-mesh-slow-system", "A slow system: pending calls bounded, failing instances set aside", 880, 300)
+d = Diagram("381-mesh-slow-system", "With a slow system, pending calls are bounded, failing instances set aside", 880, 300)
 d.box("sf", "<b>sales-flow</b><br>delay longer than<br>the connector's", 40, 90, 160, 76)
 d.box("pool", "<b>Connection pool</b><br>50 pending requests at most", 270, 90, 180, 76, "accent")
 d.box("cnx", "<b>cnx-erp</b><br>instances that fail 5 times<br>ejected for 60 s", 520, 90, 190, 76)
@@ -298,12 +298,12 @@ v(d, "pool", "ref", "overflow", **NEVER)
 d.box("note", "Figures are examples. Retries are declared in the mesh or in Camel, never in both.", 500, 226, 350, 40, "text")
 d.write()
 
-d = Diagram("382-mesh-egress", "Leaving the cluster: three mechanisms on the way to the ERP", 880, 340)
+d = Diagram("382-mesh-egress", "Three mechanisms on the way out of the cluster to the ERP", 880, 340)
 d.box("cl", "Cluster", 40, 60, 620, 250, "layer")
 d.box("cnx", "<b>cnx-erp</b><br>namespace system-erp", 70, 110, 170, 60, "accent")
 d.box("se", "<b>ServiceEntry</b><br>exported to system-erp only", 300, 110, 180, 60, "soft")
 d.box("eg", "<b>Egress gateway</b><br>one identity,<br>fixed address", 520, 100, 120, 80)
-d.box("ot", "<b>Any other namespace</b><br>REGISTRY_ONLY: the ERP<br>does not exist", 70, 220, 170, 70, "ext")
+d.box("ot", "<b>Any other namespace</b><br>REGISTRY_ONLY<br>the ERP does not exist", 70, 220, 170, 70, "ext")
 d.box("erp", "<b>ERP</b><br>firewall accepts<br>that address", 720, 96, 120, 90, "db")
 hz(d, "cnx", "se")
 hz(d, "se", "eg")
@@ -456,7 +456,7 @@ d.write()
 
 # --- Business flows -----------------------------------------------------------------------------
 
-d = Diagram("395-flow-orchestration", "Orchestration inside a domain: the flow knows the steps and their inverse", 880, 360)
+d = Diagram("395-flow-orchestration", "In orchestration inside a domain, the flow knows the steps and their inverse", 880, 360)
 d.box("f", "<b>sales-flow</b> · order capture", 40, 60, 800, 44, "accent")
 d.box("s1", "<b>1 · Reserve stock</b><br>cnx-wms", 40, 150, 200, 56)
 d.box("s2", "<b>2 · Create order</b><br>cnx-erp", 340, 150, 200, 56)
@@ -469,7 +469,7 @@ d.edge("s3", "c2", "the flow compensates", via=[(740, 206), (740, 295), (540, 29
 hz(d, "c2", "c1", "then")
 d.write()
 
-d = Diagram("396-flow-choreography", "Choreography between domains: each flow reacts on its own subscription", 880, 340)
+d = Diagram("396-flow-choreography", "In choreography between domains, each flow reacts on its own subscription", 880, 340)
 d.box("s", "<b>sales-flow</b><br>does not know who reads", 40, 130, 190, 60, "accent")
 d.box("e", "<b>sales.order.created</b>", 310, 130, 190, 60, "soft")
 d.box("l", "<b>logistics-flow</b><br>turns the Order into a Shipment", 590, 50, 250, 56)
@@ -482,7 +482,7 @@ d.edge("e", "y", via=[(500, 175), (560, 175), (560, 242), (590, 242)], **ASYNC)
 d.edge("b", "s", "never a call", via=[(840, 160), (860, 160), (860, 300), (135, 300), (135, 190)], **NEVER)
 d.write()
 
-d = Diagram("397-flow-application-routes", "Inside sales-flow: four routes, four triggers, one application", 880, 360)
+d = Diagram("397-flow-application-routes", "Inside sales-flow, four routes and four triggers in one application", 880, 360)
 d.box("app", "sales-flow", 300, 60, 330, 280, "layer")
 ROUTES = [("flow.sales.order.create", "<b>web-api</b><br>request"), ("flow.sales.order.cancel", "<b>Customer service entry</b><br>request"),
           ("flow.sales.items.copy", "<b>erp.item.changed</b><br>event"), ("flow.sales.orders.reconcile", "<b>Schedule</b><br>nightly")]
@@ -500,7 +500,7 @@ d.write()
 d = Diagram("398-flow-persisted-wait", "A wait is recorded outside the memory of the application", 880, 320)
 d.box("f", "<b>sales-flow</b><br>sends, then waits<br>for an acknowledgment", 40, 100, 190, 76, "accent")
 d.box("w", "<b>Wait record</b><br>owner, deadline,<br>action at expiry", 330, 96, 190, 84, "db")
-d.box("ack", "<b>Acknowledgment</b><br>arrives: the wait closes", 630, 60, 210, 56, "soft")
+d.box("ack", "<b>Acknowledgment</b><br>arrives and the wait closes", 630, 60, 210, 56, "soft")
 d.box("exp", "<b>Deadline passed</b><br>alert, and the planned action", 630, 160, 210, 56)
 d.box("re", "<b>Restart or redeployment</b><br>the wait is still there", 330, 236, 190, 56, "ext")
 hz(d, "f", "w", "records")
@@ -599,7 +599,7 @@ d = Diagram("407-foundation-schemas", "Schemas are referenced from the registry,
 d.box("r", "<b>Schema registry</b><br>Item v3, owned by its domain", 40, 110, 220, 70, "accent")
 d.box("a", "<b>catalog-flow</b><br>references Item v3", 380, 60, 200, 56)
 d.box("b", "<b>cnx-erp</b><br>references Item v3", 380, 180, 200, 56)
-d.box("x", "<b>A copy of the schema</b><br>stops evolving: a second,<br>silent version of the contract", 660, 105, 190, 80, "ext")
+d.box("x", "<b>A copy of the schema</b><br>stops evolving and becomes<br>a second, silent version<br>of the contract", 660, 105, 190, 80, "ext")
 d.edge("a", "r", "by name and version", via=[(380, 88), (320, 88), (320, 130), (260, 130)])
 d.edge("b", "r", via=[(380, 208), (320, 208), (320, 160), (260, 160)])
 d.edge("r", "x", "never", via=[(150, 180), (150, 262), (755, 262), (755, 185)], **NEVER)
@@ -657,7 +657,7 @@ d = Diagram("412-k8s-policy-admission", "A deployment is admitted, refused, or a
 d.box("dep", "<b>Deployment</b>", 40, 140, 140, 60)
 d.box("pol", "<b>Policies</b><br>Kyverno or OPA", 270, 140, 170, 60, "accent")
 d.box("ok", "<b>Admitted</b><br>labels present, sidecar on", 560, 50, 280, 56)
-d.box("ko", "<b>Refused</b><br>no owner label: the answer names the rule", 560, 142, 280, 56, "ext")
+d.box("ko", "<b>Refused</b><br>no owner label, and the answer names the rule", 560, 142, 280, 56, "ext")
 d.box("ex", "<b>Admitted by derogation</b><br>exactly what the register records", 560, 234, 280, 56, "soft")
 d.box("reg", "<b>Register of derogations</b>", 250, 250, 210, 44, "soft")
 hz(d, "dep", "pol")
@@ -669,8 +669,8 @@ d.write()
 
 d = Diagram("413-k8s-five-locks-attempt", "A call to the ERP from another namespace meets each lock in turn", 880, 300)
 d.box("pod", "<b>A pod</b><br>outside<br>system-erp", 40, 90, 100, 80, "ext")
-LOCKS = ["<b>1</b><br>Network policy:<br>outgoing closed", "<b>2</b><br>Mesh: the ERP<br>is invisible", "<b>3</b><br>Egress: one<br>identity only",
-         "<b>4</b><br>Rights: locks<br>cannot be changed", "<b>5</b><br>Firewall and<br>single account"]
+LOCKS = ["<b>1</b><br>Network policy<br>outgoing closed", "<b>2</b><br>The mesh makes<br>the ERP invisible", "<b>3</b><br>Egress with one<br>identity only",
+         "<b>4</b><br>By rights, locks<br>cannot be changed", "<b>5</b><br>Firewall and<br>single account"]
 for i, text in enumerate(LOCKS):
     d.box(f"k{i}", text, 180 + i * 116, 90, 104, 80, "accent" if i == 0 else "box")
 d.box("erp", "<b>ERP</b>", 770, 88, 80, 84, "db")
@@ -678,10 +678,10 @@ hz(d, "pod", "k0", **NEVER)
 d.box("note", "Each lock is independent. Getting around all of them needs changes by several teams at once.", 40, 220, 800, 30, "text")
 d.write()
 
-d = Diagram("414-k8s-automatic-proof", "The proof: a test that passes only when the call fails", 880, 320)
+d = Diagram("414-k8s-automatic-proof", "The proof is a test that passes only when the call fails", 880, 320)
 d.box("t", "<b>Scheduled test</b><br>in another namespace", 40, 70, 200, 60, "accent")
 d.box("erp", "<b>ERP</b>", 420, 60, 110, 80, "db")
-d.box("res", "<b>Result</b><br>the call fails: the test passes", 640, 70, 200, 60, "soft")
+d.box("res", "<b>Result</b><br>the call fails,<br>so the test passes", 640, 70, 200, 60, "soft")
 d.box("log", "<b>Logs of the egress gateway</b><br>one source identity toward the ERP", 40, 220, 260, 60, "soft")
 d.box("al", "<b>Any other identity</b><br>raises an alert", 420, 220, 200, 60)
 hz(d, "t", "erp", "tries to call", **NEVER)
@@ -704,7 +704,7 @@ for key in ("bo", "to", "co"):
     v(d, "pt", key, **ASYNC)
 d.write()
 
-d = Diagram("416-governance-one-accountable", "One accountable role per activity: granting access to a connector", 880, 300)
+d = Diagram("416-governance-one-accountable", "One accountable role per activity when granting access to a connector", 880, 300)
 d.box("ft", "<b>Flow team</b><br>R · requests", 40, 110, 170, 60)
 d.box("co", "<b>Connector owner</b><br>A · decides, and does it", 320, 110, 200, 60, "accent")
 d.box("acc", "<b>Access</b><br>on precise operations", 640, 110, 200, 60, "soft")
@@ -756,7 +756,7 @@ hz(d, "bus", "l", "id", **ASYNC)
 d.box("tr", "<b>Trace</b><br>the whole chain", 760, 70, 90, 60, "soft")
 d.write()
 
-d = Diagram("421-governance-reuse-before-creating", "Reuse before creating: the catalog first", 880, 320)
+d = Diagram("421-governance-reuse-before-creating", "Reuse before creating starts with the catalog", 880, 320)
 d.box("n", "<b>A new need</b>", 40, 130, 140, 60, "ext")
 d.box("s", "<b>Search the catalog</b><br>operation, topic,<br>schema, Kamelet", 260, 120, 180, 80, "accent")
 d.box("y", "<b>Found</b><br>access request by pull request<br>to its owner", 560, 60, 280, 70, "soft")
@@ -799,7 +799,7 @@ hz(d, "cnx", "sys")
 d.edge("c", "sys", "a connector as a tool, never", via=[(145, 246), (145, 300), (815, 300), (815, 236)], **NEVER)
 d.write()
 
-d = Diagram("424-inference-keeps-the-role", "Inference inside a component: the contract does not show it", 880, 300)
+d = Diagram("424-inference-keeps-the-role", "The contract does not show inference inside a component", 880, 300)
 d.box("in", "<b>E-mail with an order</b>", 40, 120, 170, 60, "ext")
 d.box("comp", "edi-gateway · same role, same owner, same contract", 290, 60, 360, 190, "layer")
 d.box("code", "<b>Code of the entry</b><br>validates, rejects", 320, 110, 140, 70)
@@ -857,10 +857,10 @@ FAMILIES = [("A", "Holds", "A3 and A4 matter more", "box"), ("B", "Holds", "mean
             ("D", "Holds", "volumes to declare", "box"), ("E", "Strained", "replay with<br>inference, E1", "accent"), ("F", "Holds", "catalog readable<br>by machines", "box")]
 for i, (letter, status, note, kind) in enumerate(FAMILIES):
     d.box(f"f{i}", f"<b>{letter} · {status}</b><br>{note}", 40 + i * 136, 80, 124, 90, kind)
-d.box("note", "Four questions stay open: Q10, Q11, Q12 and Q13.", 40, 196, 800, 30, "text")
+d.box("note", "The four questions Q10, Q11, Q12 and Q13 stay open.", 40, 196, 800, 30, "text")
 d.write()
 
-d = Diagram("429-catalog-read-by-agents", "A catalog declared as data: an agent can find, an owner still grants", 880, 320)
+d = Diagram("429-catalog-read-by-agents", "In a catalog declared as data, an agent can find and an owner still grants", 880, 320)
 d.box("cat", "<b>Catalog</b><br>components, contracts,<br>triggers, accesses, as data", 330, 110, 220, 90, "accent")
 d.box("ag", "<b>Agent</b><br>finds an operation", 40, 70, 190, 60, "ext")
 d.box("pipe", "<b>Pipeline</b><br>enforces executable rules", 40, 190, 190, 60)
@@ -875,7 +875,7 @@ d.write()
 
 # --- The principles applied to AI agents ---------------------------------------------------------
 
-d = Diagram("430-principles-status-for-agents", "The 29 principles read for agents: 21 hold, 7 need a reading, 1 is strained", 880, 480)
+d = Diagram("430-principles-status-for-agents", "For agents, 21 of the 29 principles hold, 7 need a reading, 1 is strained", 880, 480)
 READING, STRAINED = {"A1", "B3", "B4", "C5", "E4", "E6", "F3"}, {"E1"}
 ROWS = [("A · Separation of responsibilities", 4), ("B · Contracts and data", 4), ("C · Circulation", 5),
         ("D · Triggering", 4), ("E · Reliability", 6), ("F · Governance", 6)]
@@ -921,7 +921,7 @@ d.write()
 
 # --- Agent tool access through an entry ----------------------------------------------------------
 
-d = Diagram("433-tools-context-shortcut", "The shortcut to avoid: an assistant that holds the accesses of each system", 880, 340)
+d = Diagram("433-tools-context-shortcut", "An assistant that holds the accesses of each system is the shortcut to avoid", 880, 340)
 d.box("as", "<b>Assistant</b><br>chooses its own calls", 40, 140, 180, 60, "ext")
 d.box("erp", "<b>ERP</b><br>orders", 660, 50, 150, 76, "db")
 d.box("wms", "<b>WMS</b><br>shipments", 660, 150, 150, 76, "db")
@@ -946,7 +946,7 @@ d.box("c1", "<b>First call</b><br>register-return 4471,<br>reason: damaged", 40,
 d.box("c2", "<b>Second call, after an error</b><br>register-return 4471,<br>reason: broken on arrival", 40, 230, 200, 76, "ext")
 d.box("e", "<b>assistant-mcp</b><br>maps both reasons to<br>the same allowed value", 320, 140, 200, 86)
 d.box("k", "<b>Key</b><br>return-4471-damaged", 600, 60, 240, 60, "accent")
-d.box("cnx", "<b>cnx-erp</b><br>first call: creates the return<br>second call: finds it, returns it", 600, 220, 240, 86)
+d.box("cnx", "<b>cnx-erp</b><br>first call creates the return<br>second call finds it, returns it", 600, 220, 240, 86)
 d.edge("c1", "e", via=[(240, 98), (280, 98), (280, 160), (320, 160)])
 d.edge("c2", "e", via=[(240, 268), (280, 268), (280, 206), (320, 206)])
 d.edge("e", "k", "builds", via=[(520, 160), (560, 160), (560, 90), (600, 90)])
@@ -1010,7 +1010,7 @@ d.box("ag", "<b>Agent in a loop</b><br>the same tool,<br>hundreds of times", 40,
 d.box("e", "<b>Entry</b><br>quota per agent identity", 310, 110, 190, 60, "accent")
 d.box("cnx", "<b>Connector</b><br>quota per caller", 590, 110, 150, 60, "accent")
 d.box("sys", "<b>System</b>", 780, 102, 70, 76, "db")
-d.box("dec", "<b>Declared volume</b> of the entry: the excess is visible", 310, 220, 430, 44, "soft")
+d.box("dec", "<b>Declared volume</b> of the entry, so the excess is visible", 310, 220, 430, 44, "soft")
 hz(d, "ag", "e")
 hz(d, "e", "cnx", "normal load")
 hz(d, "cnx", "sys")
@@ -1020,17 +1020,17 @@ d.write()
 
 # --- Model inference inside a component ----------------------------------------------------------
 
-d = Diagram("441-inference-broken-input", "A broken input: code fails, a model answers anyway", 880, 320)
+d = Diagram("441-inference-broken-input", "On a broken input, code fails and a model answers anyway", 880, 320)
 d.box("a", "With ordinary code", 40, 60, 800, 110, "layer")
 d.box("a1", "<b>Broken input</b>", 70, 96, 160, 50, "ext")
 d.box("a2", "<b>Parser</b>", 330, 96, 160, 50)
-d.box("a3", "<b>Fails</b>: the input is rejected", 590, 96, 220, 50, "soft")
+d.box("a3", "<b>Fails</b><br>the input is rejected", 590, 96, 220, 50, "soft")
 hz(d, "a1", "a2")
 hz(d, "a2", "a3")
 d.box("b", "With inference", 40, 190, 800, 110, "layer")
 d.box("b1", "<b>Broken input</b>", 70, 226, 160, 50, "ext")
 d.box("b2", "<b>Model</b>", 330, 226, 160, 50, "accent")
-d.box("b3", "<b>A plausible output</b>: nothing fails", 590, 226, 220, 50)
+d.box("b3", "<b>A plausible output</b><br>nothing fails", 590, 226, 220, 50)
 hz(d, "b1", "b2")
 hz(d, "b2", "b3", **NEVER)
 d.write()
@@ -1047,7 +1047,7 @@ hz(d, "e", "l2", y=168)
 v(d, "l2", "f", "decided by the flow")
 d.write()
 
-d = Diagram("443-inference-in-a-connector", "In a connector: one narrow use, three things never", 880, 320)
+d = Diagram("443-inference-in-a-connector", "In a connector, one narrow use and three things never", 880, 320)
 d.box("c", "<b>Connector with a model</b>", 40, 140, 200, 60, "accent")
 d.box("ok", "<b>Read a free-text field</b><br>that the system imposes, under the rules of an entry", 380, 50, 460, 50, "soft")
 NO = ["Decide whether to retry", "Pick the object to update", "Repair a write that was refused"]
@@ -1106,7 +1106,7 @@ d.box("b", "The caller cannot go on", 40, 200, 800, 150, "layer")
 d.box("b1", "<b>Caller</b><br>waits", 70, 258, 120, 56, "ext")
 d.box("b2", "<b>Component</b><br>timeout includes<br>the inference", 290, 248, 170, 76)
 d.box("b3", "<b>Answer in time</b>", 560, 244, 250, 40, "soft")
-d.box("b4", "<b>Model late</b>: reject, or hand to a person", 560, 296, 250, 40)
+d.box("b4", "<b>Model late</b><br>reject, or hand to a person", 560, 296, 250, 40)
 hz(d, "b1", "b2")
 d.edge("b2", "b3", via=[(460, 268), (510, 268), (510, 264), (560, 264)])
 d.edge("b2", "b4", via=[(460, 304), (510, 304), (510, 316), (560, 316)])

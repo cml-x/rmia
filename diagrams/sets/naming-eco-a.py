@@ -60,7 +60,7 @@ d = Diagram("512-rest-operation-routes", "One operation id, and the route that s
 ids = row(d, "r", [("<b>sales-orders</b> v1<br>order.create", "box"), ("<b>b2b-api</b><br>api.b2b.order.receive", "accent"),
                    ("<b>sales-flow</b><br>flow.sales.order.create", "box"), ("<b>cnx-orion-sales</b><br>cnx.orion.order.create", "soft")],
           30, 90, 220, 80, 22)
-d.box("log", "one correlation identifier: <b>order</b> in every route, each line signed by its component", 30, 230, 940, 50, "cap")
+d.box("log", "one correlation identifier, <b>order</b> in every route, each line signed by its component", 30, 230, 940, 50, "cap")
 d.box("verb", "the entry <b>receives</b>; the flow decides to <b>create</b>", 30, 300, 940, 40, "cap")
 d.write()
 
@@ -161,7 +161,7 @@ for i, (label, kind, w, cap) in enumerate([("distributor", "accent", 120, "partn
     d.box(f"f{i}c", cap, x, 134, w, 50, "cap")
     x += w + 8
 d.box("in", "received files keep the sender's name; the fingerprint identifies them", 40, 250, 920, 40, "cap")
-d.box("no", "never a GLN as a folder: /5412345000013/in/", 40, 320, 520, 46, "no")
+d.box("no", "never a GLN as a folder, as in /5412345000013/in/", 40, 320, 520, 46, "no")
 d.write()
 
 # 521: regional hubs and national e-invoicing
@@ -200,7 +200,7 @@ for i, (b, who) in enumerate([("sales-inbound", "owner: sales"), ("billing-outbo
     d.box(f"b{i}", f"bucket <b>{b}</b><br>{who}", 40 + i * 480, 70, 440, 70, "accent" if i == 0 else "box")
 d.box("k1", "distributor/ORDERS/…", 60, 170, 400, 46, "soft")
 d.box("k2", "carrier-north/TRACKING/…", 60, 230, 400, 46, "soft")
-d.box("no", "never one bucket per partner:<br>hundreds of policies nobody reviews", 520, 170, 440, 106, "no")
+d.box("no", "never one bucket per partner,<br>with hundreds of policies nobody reviews", 520, 170, 440, 106, "no")
 d.box("n", "partners come and go; domains change rarely", 40, 320, 920, 40, "cap")
 d.write()
 
@@ -208,10 +208,10 @@ d.write()
 d = Diagram("524-files-keys-and-names", "A received file is keyed by its fingerprint; a written file is named for the person who receives it", 1040, 420)
 d.box("rh", "<b>Received</b>, key built by the entry", 40, 60, 960, 40, "text")
 parts = row(d, "k", [("distributor", "accent"), ("ORDERS", "box"), ("2026/12/04", "box"), ("9f86…a08.edi", "soft")], 40, 110, 230, 56, 13, link=False)
-d.box("rs", "sender · type · date · fingerprint: a duplicate lands on the same key", 40, 176, 960, 36, "cap")
+d.box("rs", "sender · type · date · fingerprint, so a duplicate lands on the same key", 40, 176, 960, 36, "cap")
 d.box("wh", "<b>Written</b>, name read by a person", 40, 230, 960, 40, "text")
 parts = row(d, "w", [("billing", "accent"), ("invoices", "box"), ("20261201T0420Z", "box"), ("000012.csv", "soft")], 40, 280, 230, 56, 13, link=False)
-d.box("ws", "sender · type · UTC time · sequence: sorts in time, shows a gap", 40, 346, 960, 36, "cap")
+d.box("ws", "sender · type · UTC time · sequence, which sorts in time and shows a gap", 40, 346, 960, 36, "cap")
 d.write()
 
 # 525: manifests, markers, checksums
@@ -242,7 +242,7 @@ d.box("arc", "billing-outbound/<b>archive/</b><br>invoices/…/000012.csv", 560,
 d.edge("live", "arc", "same key")
 d.box("rule", "lifecycle rule <b>invoices-legal-retention</b><br>duration and legal basis in the catalog", 560, 180, 400, 80, "accent")
 d.edge("rule", "arc")
-d.box("no", "never archive-10y: the rule changes, the name lies", 40, 200, 400, 46, "no")
+d.box("no", "never archive-10y, because the rule changes and the name lies", 40, 200, 400, 46, "no")
 d.write()
 
 # 528: regional buckets
@@ -252,5 +252,5 @@ for i, region in enumerate(["eu", "us"]):
     d.box(f"k{i}", "distributor/ORDERS/2026/12/04/…", 20, 50, 400, 50, "soft", parent=f"b{i}")
     d.box(f"s{i}", "archive/distributor/ORDERS/2026/11/…", 20, 120, 400, 50, "soft", parent=f"b{i}")
     d.box(f"f{i}", "written by <b>edi-gateway</b>, same keys in every region", 20, 190, 400, 50, "box", parent=f"b{i}")
-d.box("n", "bucket names are global in the large object stores: the region suffix is required", 40, 350, 920, 36, "cap")
+d.box("n", "bucket names are global in the large object stores, so the region suffix is required", 40, 350, 920, 36, "cap")
 d.write()

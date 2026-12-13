@@ -6,13 +6,13 @@ keywords: ["integration patterns", "enterprise integration patterns", "event-dri
 image: /img/previews/patterns.png
 ---
 
-Some operations take minutes: a month of deliveries to extract, a report the system builds, a large export, a price recalculation. Holding a synchronous call open that long invites a timeout and then a retry. Here the flow sends a command instead, and the connector answers later with an event that points to the result. On the flow's side sits a wait with a deadline, so a result that never comes does not go unnoticed.
+Some operations take minutes, like a month of deliveries to extract, a report the system builds, a large export or a price recalculation. Holding a synchronous call open that long invites a timeout and then a retry. Here the flow sends a command instead, and the connector answers later with an event that points to the result. On the flow's side sits a wait with a deadline, so a result that never comes does not go unnoticed.
 
-![Command and event: no synchronous call that lasts minutes](/img/diagrams/13-command-event-pair.drawio.png)
+![A command and an event, with no synchronous call that lasts minutes](/img/diagrams/13-command-event-pair.drawio.png)
 
 ## Context
 
-![Without the pattern: a long synchronous call is retried, and the operation starts twice](/img/diagrams/241-command-event-context.drawio.png)
+![Without the pattern, a long synchronous call is retried, and the operation starts twice](/img/diagrams/241-command-event-context.drawio.png)
 
 A flow needs a result that its system takes several minutes to produce. Called synchronously, that operation ties up the caller and exceeds every reasonable timeout, until someone retries. What does the retry do? It starts the operation a second time, on a system still busy with the first.
 
@@ -20,7 +20,7 @@ Month ends and day ends are where these operations cluster (closing, billing, st
 
 ## Forces
 
-- A long synchronous call is fragile: a network interruption loses the work, a retry starts it again.
+- A long synchronous call is fragile, because a network interruption loses the work and a retry starts it again.
 - Timeouts long enough for the slowest run hide real failures of the fast runs.
 - The result is often large and does not fit in a message.
 - The flow must know when the result is ready, and notice when it never comes.
@@ -30,7 +30,7 @@ Month ends and day ends are where these operations cluster (closing, billing, st
 ## Solution
 
 1. The **business flow** sends a command to the connector, such as "extraction requested", with a correlation identifier and the parameters of the operation. The identifier is derived from the business (billing of March for company 01), so that the same request always carries the same identifier.
-2. The flow records a **wait**: what it expects, until when, and what happens at expiry.
+2. The flow records a **wait** that says what it expects, until when, and what happens at expiry.
 3. The **connector** checks whether an operation with that identifier is already running or done. If not, it runs the operation against its system, stores the result apart, and publishes an event such as "extraction ready" with the reference and the fingerprint of the result.
 4. The flow subscribes to that event, closes the wait, and resumes its processing from the reference.
 5. If the event has not arrived by the deadline, an **alert** goes to the owner and the action planned at expiry runs: send the command again under the same identifier, postpone, or stop the process.
@@ -38,7 +38,7 @@ Month ends and day ends are where these operations cluster (closing, billing, st
 
 ## Walking through it
 
-![The monthly extraction: a command, a wait, then an event with a reference](/img/diagrams/242-command-event-sequence.drawio.png)
+![The monthly extraction as a command, a wait, then an event with a reference](/img/diagrams/242-command-event-sequence.drawio.png)
 
 1. On the first of the month at 02:00, `billing-flow` publishes `erp.extraction.requested` with the identifier `billing-2026-11-company01`, the period and the list of fields. It records a wait with a deadline at 06:00.
 2. `cnx-erp` receives the command. No extraction with that identifier exists. It starts the extraction of the deliveries of November in the ERP, at the rate agreed with the owner of the ERP.
@@ -59,7 +59,7 @@ Month ends and day ends are where these operations cluster (closing, billing, st
 
 ## Failure modes
 
-![No event arrives: the deadline expires, the owner is alerted, the command is sent again](/img/diagrams/244-command-event-no-answer.drawio.png)
+![When no event arrives, the deadline expires, the owner is alerted and the command is sent again](/img/diagrams/244-command-event-no-answer.drawio.png)
 
 | What fails | What the pattern does | What a reviewer checks |
 |---|---|---|
@@ -89,9 +89,9 @@ There is a price. Where one call used to do, there is now a wait to persist and 
 
 ![Is a command and event pair the right exchange?](/img/diagrams/245-command-event-when-not.drawio.png)
 
-- The operation lasts a few seconds and the caller needs the answer to go on: a synchronous request is enough.
-- The caller does not need to know when the operation finishes: a single event, with no wait, is enough.
-- The "operation" is the distribution of data that changes over time: [reference data distributed by events](/patterns/reference-data-by-events) fits better than repeated extractions.
+- When the operation lasts a few seconds and the caller needs the answer to go on, a synchronous request is enough.
+- If the caller does not need to know when the operation finishes, a single event, with no wait, is enough.
+- Where the "operation" is the distribution of data that changes over time, [reference data distributed by events](/patterns/reference-data-by-events) fits better than repeated extractions.
 
 ## How to verify
 
@@ -105,7 +105,7 @@ There is a price. Where one call used to do, there is now a wait to persist and 
 
 ![How this pattern connects to the others](/img/diagrams/246-command-event-related.drawio.png)
 
-Readers of Hohpe and Woolf will recognize an asynchronous Request-Reply, with a Correlation Identifier and a Claim Check for the result (*Enterprise Integration Patterns*, 2003). Its other half, the wait kept by the flow, has its own page: [wait with an owner and a deadline](/patterns/wait-with-a-deadline).
+Readers of Hohpe and Woolf will recognize an asynchronous Request-Reply, with a Correlation Identifier and a Claim Check for the result (*Enterprise Integration Patterns*, 2003). Its other half, the wait kept by the flow, has its own page, [wait with an owner and a deadline](/patterns/wait-with-a-deadline).
 
 ## Example
 

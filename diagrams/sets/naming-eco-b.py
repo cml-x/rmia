@@ -44,7 +44,7 @@ d.edge("q", "t", "cnx-atlas bridges, same name")
 d.write()
 
 # 542: request and reply queues of one operation
-d = Diagram("542-mq-request-reply", "A synchronous exchange over MQ: one request queue and one reply queue per operation", 1000, 380)
+d = Diagram("542-mq-request-reply", "A synchronous exchange over MQ takes one request queue and one reply queue per operation", 1000, 380)
 d.box("cnx", "<b>cnx-atlas</b><br>operation stock.read", 30, 100, 190, 170, "accent")
 qm(d, "qm", "Queue manager qm-atlas", 290, 70, 380, 200, [("req", "wms.stock.read.request"), ("rep", "wms.stock.read.reply")])
 d.box("wms", "<b>Atlas</b> · WMS", 790, 100, 170, 170, "ext")
@@ -64,7 +64,7 @@ d.broker("k", 680, 70, 470, 220, [("t", "wms.shipment.dispatched", 16, 260), ("d
 d.edge("q", "cnx")
 d.edge("cnx", "t", "publishes", color=BLUE)
 d.edge("q", "bq", "", color=RED, dashed=True)
-d.box("n", "Red: a message still unreadable after the backout threshold. The backout queue is the connector's technical problem; logistics.dlq holds the events logistics-flow could not process.", 30, 320, 1120, 60, "text")
+d.box("n", "Red marks a message still unreadable after the backout threshold. The backout queue is the connector's technical problem; logistics.dlq holds the events logistics-flow could not process.", 30, 320, 1120, 60, "text")
 d.write()
 
 # 544: queue managers, vhosts and regions
@@ -76,9 +76,9 @@ d.box("h2", "<b>Shared hub</b>", 540, 70, 420, 40, "text")
 d.box("c", "<b>qm-emea</b><br>regional hub, several systems", 540, 120, 200, 70, "box")
 d.box("e", "vhost <b>wms</b> on RabbitMQ<br>one per system instance", 760, 120, 200, 70, "box")
 d.box("x1", "never <b>qm-logistics-team</b>", 40, 240, 280, 44, "no")
-d.box("x2", "never <b>qm-prod-atlas</b>: the environment is the host", 340, 240, 340, 44, "no")
+d.box("x2", "never <b>qm-prod-atlas</b>, as the environment is the host", 340, 240, 340, 44, "no")
 d.box("x3", "never <b>qm-atlas-v2</b>", 700, 240, 260, 44, "no")
-d.box("n", "Channels follow the queue manager pair they link: <b>atlas.to.emea</b>, read from sender to receiver", 40, 320, 920, 44, "text")
+d.box("n", "Channels follow the queue manager pair they link, as in <b>atlas.to.emea</b>, read from sender to receiver", 40, 320, 920, 44, "text")
 d.write()
 
 # 545: AMQP exchange, routing key and the connector's own queue
@@ -87,7 +87,7 @@ d.box("tms", "<b>TMS</b><br>publishes on AMQP", 30, 150, 160, 70, "ext")
 d.box("ex", "exchange <b>tms.events</b>", 250, 150, 220, 70, "box")
 d.box("q1", "queue <b>cnx-tms.shipments</b>", 590, 90, 260, 56, "queue")
 d.box("cnx", "<b>cnx-tms</b>", 900, 90, 130, 56, "accent")
-d.box("q2", "never <b>logistics-flow.shipments</b>: domains read the Kafka topic", 590, 230, 440, 56, "no")
+d.box("q2", "never <b>logistics-flow.shipments</b>, since domains read the Kafka topic", 590, 230, 440, 56, "no")
 d.edge("tms", "ex")
 d.edge("ex", "q1", "routing key shipment.tracked", via=[(530, 185), (530, 118)])
 d.edge("q1", "cnx")
@@ -154,7 +154,7 @@ d.box("t", "topic <b>erp.order.changed</b><br>key: company code + order number<b
 d.edge("erp", "cnx")
 d.edge("cnx", "t", color=BLUE)
 d.box("no", "never <b>erp.order.changed.1000</b> or <b>cnx-orion-1000</b>", 40, 230, 480, 50, "no")
-d.box("ok", "Separate instances per country: <b>cnx-vega-sales</b>, <b>cnx-helios-sales</b>, see the generic examples", 540, 230, 420, 50, "box")
+d.box("ok", "Separate instances per country give <b>cnx-vega-sales</b>, <b>cnx-helios-sales</b>, see the generic examples", 540, 230, 420, 50, "box")
 d.write()
 
 # 555: extraction and change capture from SAP

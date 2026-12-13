@@ -6,15 +6,15 @@ keywords: ["integration architecture", "open reference model", "contributing"]
 image: /img/previews/contributing.png
 ---
 
-RMIA is maintained in the open. Anyone can propose a change: a correction, a new pattern, a case study, a field note, or a change to a principle. This page explains what each kind of change needs, how it is discussed and who decides.
+RMIA is maintained in the open. Anyone can propose a change, whether a correction, a new pattern, a case study, a field note, or a change to a principle. This page explains what each kind of change needs, how it is discussed and who decides.
 
-![Proposing a change: from a case to a decision](/img/diagrams/41-change-process.drawio.png)
+![A proposed change goes from a case to a decision](/img/diagrams/41-change-process.drawio.png)
 
 ## Kinds of change
 
 | Change | Where it goes | What a reviewer expects |
 |---|---|---|
-| A small correction | Any page | Nothing more than the correction: a typo, a broken link, a clearer sentence |
+| A small correction | Any page | Nothing more than the correction, be it a typo, a broken link or a clearer sentence |
 | A new hard case or clarification on a principle | `docs/principles/` | The identifier, the case, and why the current text does not settle it |
 | A change of level or the withdrawal of a principle | `docs/principles/` | Cases showing that respecting the principle costs more than it protects, or that it is regularly bypassed |
 | A new integration pattern | `docs/patterns/` | Context, forces, solution, the principles applied, the consequences, an example |
@@ -28,9 +28,9 @@ RMIA is maintained in the open. Anyone can propose a change: a correction, a new
 
 1. **Open an issue** that names the page and, for a principle, its identifier (A3, C2). Small corrections can skip the issue.
 2. **Describe the case.** A principle is revised when cases show that respecting it costs more than it protects, or that it is regularly bypassed by derogation. An opinion without a case is a discussion; it is welcome as an issue, and it does not change a principle on its own.
-3. **Discuss.** Maintainers and contributors look at the evidence and at the alternatives: a clarification, a new hard case, a pattern, or a change to the principle itself.
+3. **Discuss.** Maintainers and contributors look at the evidence and at the alternatives, which may be a clarification, a new hard case, a pattern, or a change to the principle itself.
 4. **Open a pull request** that refers to the issue.
-5. **Maintainers decide**: they merge the pull request or close it, with the reason in both cases.
+5. **Maintainers decide.** They merge the pull request or close it, with the reason in both cases.
 
 ## Evidence
 
@@ -43,7 +43,7 @@ What counts as evidence depends on what the change claims.
 | A pattern is missing | Several organizations solving the same problem the same way, outside what existing patterns describe |
 | An open question can be closed | Cases where the answer is clear, and none where it fails |
 
-The register of derogations ([F6](/principles/f-governance)) of an organization that applies the model is one of the best sources: a principle that collects the same derogation again and again is either wrong or missing a pattern.
+The register of derogations ([F6](/principles/f-governance)) of an organization that applies the model is one of the best sources, because a principle that collects the same derogation again and again is either wrong or missing a pattern.
 
 ![What a change claims decides the evidence it needs](/img/diagrams/346-change-evidence.drawio.png)
 

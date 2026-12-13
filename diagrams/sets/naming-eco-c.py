@@ -34,8 +34,8 @@ d = Diagram("571-saas-role-not-vendor", "The role code names the topics, the app
 grid(d, "g", [
     ["<b>Role code, in topics</b>", "<b>Application code</b>", "<b>Connector</b>", "<b>Vendor (catalog only)</b>"],
     ["crm · crm.account.changed", "nova", "cnx-nova-sales", "Salesforce"],
-    ["itsm · itsm.incident.updated", "none: the role code", "cnx-itsm", "ServiceNow"],
-    ["hr · hr.worker.hired", "none: the role code", "cnx-hr-workers", "Workday"],
+    ["itsm · itsm.incident.updated", "none, so the role code", "cnx-itsm", "ServiceNow"],
+    ["hr · hr.worker.hired", "none, so the role code", "cnx-hr-workers", "Workday"],
 ], 40, 70, [280, 200, 210, 230], 54,
     kinds=[["accent", "box", "box", "ext"]] * 3)
 d.write()
@@ -133,7 +133,7 @@ d.edge("c", "t", "publishes", color=BLUE)
 d.write()
 
 # 581: access audit
-d = Diagram("581-db-access-audit", "A database audit by user name: connectors, the application, and accounts that should not be there", 1000, 360)
+d = Diagram("581-db-access-audit", "A database audit by user name shows connectors, the application, and accounts that should not be there", 1000, 360)
 grid(d, "g", [
     ["<b>Database user</b>", "<b>Is</b>", "<b>Finding</b>"],
     ["cnx_orion_stock", "connector cnx-orion-stock", "expected"],

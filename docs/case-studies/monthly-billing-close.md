@@ -1,7 +1,7 @@
 ---
 title: Monthly Billing Close
 sidebar_position: 2
-description: "A monthly invoicing run against the ERP: business schedule, command and event pair, file by reference, idempotent invoices and partial failure."
+description: "A monthly invoicing run against the ERP, with a business schedule, a command and event pair, a file by reference, idempotent invoices and partial failure."
 keywords: ["integration case study", "ERP integration", "EDI integration", "integration architecture"]
 image: /img/previews/case-studies.png
 ---
@@ -22,13 +22,13 @@ Finance closes the month on its first day, in an ERP that holds both the deliver
 | Volume | Tens of thousands of delivery lines, grouped into one invoice per customer |
 | Window agreed with the ERP owner | 2 a.m. to 5 a.m., at a maximum rate the owner sets |
 | Business owner | The finance department |
-| Criticality | Class 1 at the end of the month: on-call team, immediate alert |
+| Criticality | Class 1 at the end of the month, with an on-call team and an immediate alert |
 
 ![The close runs at night, inside the window the ERP owner grants](/img/diagrams/290-billing-situation.drawio.png)
 
 ## What makes it difficult
 
-- **Nothing asks for the close.** No user, no partner, no event starts it: only the calendar does. In many estates this kind of schedule ends up written in the code of a connector, where finance cannot see it and the ERP team cannot plan around it.
+- **Nothing asks for the close.** No user, no partner and no event starts it. Only the calendar does. In many estates this kind of schedule ends up written in the code of a connector, where finance cannot see it and the ERP team cannot plan around it.
 - **The extraction is long.** Extracting a month of deliveries takes minutes. A synchronous call of that length times out, is retried, and runs the extraction twice.
 - **The result is large.** A month of lines does not fit in a message.
 - **The ERP must not be flooded.** Creating tens of thousands of invoices as fast as possible would slow every other user of the ERP.
@@ -39,7 +39,7 @@ Finance closes the month on its first day, in an ERP that holds both the deliver
 
 ## The chain, step by step
 
-![The monthly billing close: a time trigger owned by billing-flow, a command and event pair with cnx-erp, a file carried by reference](/img/diagrams/20-monthly-billing-close.drawio.png)
+![The monthly billing close with a time trigger owned by billing-flow, a command and event pair with cnx-erp and a file carried by reference](/img/diagrams/20-monthly-billing-close.drawio.png)
 
 | Step | Role | Trigger | Message |
 |---|---|---|---|
@@ -48,7 +48,7 @@ Finance closes the month on its first day, in an ERP that holds both the deliver
 | 3. Extract, drop the file into object storage | `cnx-erp` | Event (the command) | Document: event `erp.extraction.ready`, with reference and fingerprint |
 | 4. Read the file as a stream, group by customer, calculate | `billing-flow` | Event | — |
 | 5. Create each invoice in the ERP, at a limited rate | `billing-flow` → `cnx-erp` | — | Synchronous call, idempotency key customer + period |
-| 6. Publish the report: created, rejected, amount | `billing-flow` | — | Event `billing.close.finished` |
+| 6. Publish the report (created, rejected, amount) | `billing-flow` | — | Event `billing.close.finished` |
 | 7. Send each issued invoice to its customer | `cnx-messaging` | Event `billing.invoice.issued` | Delivery to the messaging system |
 
 ## Walking through the chain
@@ -61,7 +61,7 @@ Finance closes the month on its first day, in an ERP that holds both the deliver
 
 **Calculating.** Memory must not grow with the size of the month, so the file is read as a stream. Lines are grouped by customer before the billing rules apply. Those rules belong to finance and live in the flow; reading and writing the ERP is all the connector knows.
 
-**Creating.** Invoices go through `cnx-erp` one call at a time, at the rate agreed with the ERP owner, each with an idempotency key built from the customer and the period. Asked twice for the same invoice, the connector recognizes the key and returns the one it already created. That is what makes a stop at 3:40 a.m. harmless: the on-call engineer restarts the close from the top of the file, the invoices already created come back unchanged, and creation resumes at the first customer that has none.
+**Creating.** Invoices go through `cnx-erp` one call at a time, at the rate agreed with the ERP owner, each with an idempotency key built from the customer and the period. Asked twice for the same invoice, the connector recognizes the key and returns the one it already created. That is what makes a stop at 3:40 a.m. harmless. The on-call engineer restarts the close from the top of the file, the invoices already created come back unchanged, and creation resumes at the first customer that has none.
 
 **Reporting and sending.** `billing.close.finished` ends the night with the amount invoiced and the customers rejected, while each invoice's own `billing.invoice.issued` event lets `cnx-messaging` send it at its own pace, so a slow messaging system never holds up the close.
 
@@ -97,7 +97,7 @@ Finance closes the month on its first day, in an ERP that holds both the deliver
 - The schedule (expression, time zone) is declared outside the code, and the 2 a.m. to 5 a.m. window is reserved with the owner of the ERP, who sets the maximum rate ([D1](/principles/d-triggering), [D2](/principles/d-triggering)).
 - One execution whatever the number of instances ([D4](/principles/d-triggering)).
 - An absence alert fires if the close has not started at 2:15 or is not finished at 5:00 ([D3](/principles/d-triggering)).
-- Criticality class 1 at the end of the month: on-call billing team, finance as business owner, priority replay from the error queue of the domain.
+- Criticality class 1 at the end of the month, with an on-call billing team, finance as business owner and priority replay from the error queue of the domain.
 - The flow, its command, its events and its access to the ERP connector are declared in the same change, and the catalog shows that the close depends on two operations of `cnx-erp` ([F1](/principles/f-governance)).
 
 ![Who decides what in the monthly close](/img/diagrams/295-billing-governance.drawio.png)
@@ -106,7 +106,7 @@ Finance closes the month on its first day, in an ERP that holds both the deliver
 
 | Principle | Where |
 |---|---|
-| [D1, D2, D3, D4](/principles/d-triggering) | The schedule: owned by the flow, declared, watched, run once |
+| [D1, D2, D3, D4](/principles/d-triggering) | The schedule, owned by the flow, declared, watched and run once |
 | [C4](/principles/c-circulation) | The extraction travels by reference |
 | [E1](/principles/e-reliability) | The idempotency key customer + period |
 | [E2](/principles/e-reliability) | Rejected customers and the report of the close |
