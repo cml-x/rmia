@@ -35,17 +35,4 @@ RMIA, the Reference Model for Integration Architecture, is an open model. It def
 
 </div>
 
-## How the model divides the work
-
-![Three roles and one transport](/img/diagrams/150-roles-and-transport.drawio.png)
-
-Without rules, each new need creates a direct link between two systems, and soon no one can say who depends on what. The model answers with three roles and one transport.
-
-| Role | What it does | What it protects |
-|---|---|---|
-| **Entry** | Receives what an external emitter sends and translates it into the published language of a domain. It makes no business decision. | The rest of the estate, from an external format |
-| **Business flow** | Carries the logic of a business process of a domain. It handles published languages only, never an external format. | The coherence of a process |
-| **Connector** | Gives access to a coherent set of objects of a system, translates to and from its format, and publishes its changes. It makes no business decision. | A system |
-| **Event bus** | Durable, asynchronous transport between those who publish and those who subscribe. | The availability of each domain from the others |
-
-The conditions under which the model pays off, and the meaning of must, should and may, are set out in [Scope, assumptions and normative terms](/model/scope-and-assumptions/). RMIA is published under CC BY 4.0 and maintained in the open; to propose a change, a pattern, a case study or a field note, see [Contributing](/contributing/).
+The three roles of the model and its transport are summarized in [one table](/model/roles-and-transport/). RMIA is published under CC BY 4.0 and maintained in the open; to propose a change, a pattern, a case study or a field note, see [Contributing](/contributing/).
