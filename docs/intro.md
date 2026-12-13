@@ -10,7 +10,11 @@ hide_table_of_contents: true
 
 RMIA, the Reference Model for Integration Architecture, is an open model. It defines how heterogeneous systems exchange data and trigger processing in a way that stays readable, can evolve, and can be governed. The model sets roles, directions of circulation and responsibilities, and prescribes no product.
 
+<div className="home-illustration">
+
 ![Yam carries a message through an entry, a business flow and a connector, to a system](/img/illustrations/crossing-the-roles.svg)
+
+</div>
 
 ## Where to start
 

@@ -444,6 +444,12 @@ h1,
   max-width: 540px;
 }
 
+/* Home page: the scene opens the page, wider and centered */
+.markdown .home-illustration img.doc-illustration {
+  max-width: 880px;
+  margin: 2rem auto;
+}
+
 .markdown a.diagram-zoom {
   display: block;
   cursor: zoom-in;
