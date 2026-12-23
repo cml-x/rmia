@@ -79,7 +79,7 @@ The model borrows from approaches that architects already know, and its position
 | Approach | What the model shares with it | Where the model differs |
 |---|---|---|
 | Central integration bus (ESB) | A single place to translate formats, mediation between systems | Translation sits at the border in adapters owned by the teams that know each format or system. The bus carries events and holds no logic |
-| API-led connectivity (system, process and experience APIs) | Three layers, a single access per system, reuse of system access | Entries face emitters, including files and partners; asynchronous events are the default between domains; triggers other than requests are first-class |
+| API-led connectivity (system, process and experience APIs) | Three layers, a single access per system, reuse of system access | Entries face emitters, including files and partners; asynchronous events are the default between domains; triggers other than requests are first-class. See [the layers mapped to the roles](/reference-implementation/from-api-led-connectivity) |
 | Event-driven architecture | Events as the default for reference data and between domains, complete facts, subscribers unknown to the publisher | Synchronous calls keep a place, constrained in direction. Every event stream has one producer and an owner |
 | Domain-driven design | Domains, published languages, translation between domains | The model applies these ideas to integration components and adds rules for triggers, waits, batches and governance |
 | Data mesh | Domain ownership, data treated as a product with a contract | The model concerns operational exchanges between systems; analytical data products are out of scope |

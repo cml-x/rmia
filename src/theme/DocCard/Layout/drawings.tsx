@@ -115,6 +115,7 @@ const SHAPES: Record<string, () => React.ReactNode> = {
   'common-foundation': () => [...[0, 1, 2].flatMap(row => [0, 1, 2, 3].map(col => B(32 + col * 46 + (row % 2) * 12, 14 + row * 24, 40, 18, row === 2 ? 'ink' : row === 1 && col === 1 ? 'blue' : 'plain')))],
   'kubernetes-gitops-and-policies': () => [W('M24 30 H120'), ...[24, 56, 88, 120].map((x, i) => <circle key={k()} cx={x} cy={30} r={6} fill={i === 3 ? BLUE : FILL} stroke={BLUE} strokeWidth={1.5} />), W('M120 30 H150 V52'), B(140, 52, 80, 32), B(150, 60, 26, 16, 'blue'), B(184, 60, 26, 16), ...lock(40, 70)],
   'governance-roles-and-catalog': () => [...person(34, 30), ...person(34, 72), ...[0, 1].flatMap(col => [0, 1].map(row => B(92 + col * 64, 16 + row * 36, 54, 26, col === 0 && row === 1 ? 'blue' : 'plain'))), W('M48 32 H92', true)],
+  'from-api-led-connectivity': () => [...[14, 40, 66].flatMap((y, i) => [B(20, y, 68, 18), W(`M88 ${y + 9} H152`), B(152, y, 68, 18, i === 1 ? 'blue' : 'plain')])],
 
   // Naming conventions: a name in segments, the components and topics it names, the code of a chain
   'naming-rules': () => [B(16, 30, 44, 24, 'blue'), B(68, 30, 48, 24), B(124, 30, 48, 24), B(180, 30, 44, 24, 'soft'), T(16, 66, 44, INK), T(68, 66, 48), T(124, 66, 48), T(180, 66, 44)],

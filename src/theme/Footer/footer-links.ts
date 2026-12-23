@@ -28,11 +28,14 @@ export function footerColumns({www, app, docs, blog}: FooterSites): FooterColumn
     {
       title: 'RMIA',
       links: [
-        {label: 'The model', href: '/model/', internal: true},
+        {label: 'Model', href: '/model/', internal: true},
         {label: 'Principles', href: '/principles/', internal: true},
-        {label: 'Integration patterns', href: '/patterns/', internal: true},
-        {label: 'Naming conventions', href: '/naming/', internal: true},
+        {label: 'Patterns', href: '/patterns/', internal: true},
+        {label: 'Naming', href: '/naming/', internal: true},
+        {label: 'Case studies', href: '/case-studies/', internal: true},
+        {label: 'Reference implementation', href: '/reference-implementation/', internal: true},
         {label: 'AI and agents', href: '/ai-and-agents/', internal: true},
+        {label: 'Field notes', href: '/field-notes/', internal: true},
         {label: 'Contributing', href: '/contributing/', internal: true},
       ],
     },

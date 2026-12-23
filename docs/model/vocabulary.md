@@ -1,12 +1,12 @@
 ---
 title: Vocabulary of the Model
 sidebar_position: 3
-description: "Definitions of about sixty terms of the integration model, from entry and published language to idempotency key and derogation, each with what it is confused with."
+description: "Glossary of about sixty terms of the integration model, from entry and published language to idempotency key and derogation, each with what it is confused with."
 keywords: ["integration architecture", "layered integration model", "entries", "business flows", "connectors", "event bus"]
 image: /img/previews/model.png
 ---
 
-The terms below have a precise meaning throughout RMIA. A term used in another sense is an error to report. Each definition says what the term covers; the third column names the term it is most often confused with, so that a reader can tell them apart.
+This page is the glossary of RMIA. The terms below have a precise meaning throughout the model. A term used in another sense is an error to report. Each definition says what the term covers; the third column names the term it is most often confused with, so that a reader can tell them apart.
 
 Terms are grouped by subject. Within a group, they appear in the order in which a reader meets them.
 
@@ -113,6 +113,19 @@ Terms are grouped by subject. Within a group, they appear in the order in which 
 | **Derogation** | A written, justified, approved and dated exception to a **must** principle, with a review date ([F6](/principles/f-governance)) | A known issue on a backlog |
 | **Criticality class** | The level of a chain that sets how fast its incidents are handled and who is on call | The service level of a contract |
 | **Mapping table** | The table of an implementation that gives, for each principle, the mechanism that realizes it ([F5](/principles/f-governance)) | A list of products |
+
+## Terms of the pages
+
+These words describe the model and its pages. They are not on the map above.
+
+| Term | Definition | Not to be confused with |
+|---|---|---|
+| **Principle** | A rule of the model with a stable identifier (A1, C2) and a level, **must** or **should** | A pattern, which applies several principles to a recurring situation |
+| **Pattern** | A generic answer to a recurring integration situation, stated with its context, its forces, its solution and the principles it applies | A template, which is code ready to run |
+| **Forces** | The constraints of a situation that pull in different directions and that the solution of a pattern has to balance, such as a caller who waits and a slow system | The requirements of one project |
+| **Conformance** | The state of a chain for which each question of the [conformance checklist](/model/conformance-checklist) is answered yes, or covered by a derogation. It is assessed principle by principle | A maturity level, which the model does not have |
+| **Realization** | The mechanism by which an implementation satisfies a principle, recorded in its mapping table ([F5](/principles/f-governance)) | The principle itself, which names no product |
+| **Implementation** | A set of products and practices that realizes the model as a whole. The [reference implementation](/reference-implementation) is one example | The model, which prescribes none |
 
 ## Normative terms
 

@@ -10,6 +10,7 @@ import {
   type FooterLink,
   type FooterSites,
 } from './footer-links';
+import {CHANGELOG_URL, MODEL_VERSION, MODEL_VERSION_DATE} from '../../version';
 import styles from './styles.module.css';
 
 function FooterAnchor({link}: {link: FooterLink}): React.JSX.Element {
@@ -31,6 +32,9 @@ export default function Footer(): React.JSX.Element {
           <div>
             <img className={styles.wordmark} src={wordmark} alt="RMIA" />
             <p>{FOOTER_TAGLINE}</p>
+            <a href={CHANGELOG_URL}>
+              Version {MODEL_VERSION}, {MODEL_VERSION_DATE}
+            </a>
           </div>
           {footerColumns(sites).map(column => (
             <div key={column.title}>

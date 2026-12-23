@@ -1,6 +1,7 @@
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {dirname, join} from 'node:path';
 import type {LoadContext, Plugin} from '@docusaurus/types';
+import {MODEL_VERSION, MODEL_VERSION_DATE} from '../version';
 
 // Written at build time for AI agents:
 // - /llms.txt, the pages in the order of the sidebar, each with its description;
@@ -14,7 +15,7 @@ interface Version { docs: Doc[]; sidebars: Record<string, Item[]>; }
 const SUMMARY = 'RMIA is an open reference model for integration architecture, published under CC BY 4.0. '
   + 'It defines three roles (entry, business flow, connector) and an event bus, 29 principles in six families (A to F) with stable identifiers, '
   + 'integration patterns, case studies, and a reference implementation with Apache Camel, Apache Kafka, Kubernetes, a service mesh and an API gateway. '
-  + 'The model itself names no product.';
+  + `The model itself names no product. This is version ${MODEL_VERSION}, ${MODEL_VERSION_DATE}.`;
 
 const GUIDANCE = [
   'Cite principles by their identifier (A1, C2, E4): identifiers never change and are never reused.',

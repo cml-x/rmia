@@ -20,6 +20,10 @@ RMIA (Reference Model for Integration Architecture) is an open model, published 
 
 A page that is planned and not written yet carries an "Outline" note with what it covers and its source.
 
+## Version
+
+The number and the date of the current version are in `src/version.ts`, which feeds the foot of every page and `llms.txt`. [CHANGELOG.md](CHANGELOG.md) says what each version contains.
+
 ## Run the site
 
 ```bash
